@@ -12,7 +12,7 @@ import {
   ToolbarItem,
 } from "@patternfly/react-core";
 import { RhUiColumnsIcon } from "@patternfly/react-icons";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 
 import type { AssessmentModel } from "../../../models/AssessmentModel";
 import {
@@ -24,6 +24,7 @@ import { ConfirmationModal } from "../../core/components/ConfirmationModal";
 import CreateAssessmentDropdown from "../../core/components/CreateAssessmentDropdown";
 import { CreateDiscoveryAssessmentModal } from "../../environment/views/environment-modals";
 import { useAssessmentPageViewModel } from "../view-models/useAssessmentPageViewModel";
+import { useCreateRVToolsAssessmentViewModel } from "../view-models/useCreateRvtoolsAssessmentViewModel";
 import { CompareAssessmentMethodsTable } from "./assessment-empty/CompareAssessmentMethodsTable";
 import AssessmentEmptyState from "./AssessmentEmptyState";
 import { AssessmentsList } from "./AssessmentsList";
@@ -35,8 +36,6 @@ import {
 } from "./AssessmentsTable";
 import CreateRvtoolsAssessmentModal from "./create-rvtools/CreateRvtoolsAssessmentModal";
 import UpdateAssessment from "./UpdateAssessment";
-
-type AssessmentMode = "discoveryAppliance" | "rvtools";
 
 type AssessmentsPageProps = {
   assessments: AssessmentModel[];
@@ -52,14 +51,6 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
 }) => {
   const {
     sources = [],
-    isCreatingJob,
-    jobCreateError,
-    isJobProcessing,
-    jobProgressValue,
-    jobError,
-    rvtoolsUpload,
-    rvtoolsPartialAssessmentId,
-    isNavigatingToReport,
     isSharingAssessment,
     isUnsharingAssessment,
     isDeletingAssessment,
@@ -69,12 +60,6 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
     setVisibleColumns,
     sortBy,
     setSortBy,
-    createRVToolsJob,
-    clearJobCreateError,
-    clearRvtoolsUploadResults,
-    removeRvtoolsUploadResult,
-    completePartialRvtoolsUpload,
-    cancelRVToolsJob,
     updateAssessment,
     shareAssessment,
     unshareAssessment,
@@ -87,6 +72,8 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
     setNameFilter,
     clearAllFilters,
   } = useAssessmentPageViewModel();
+
+  const rvtoolsVm = useCreateRVToolsAssessmentViewModel();
 
   const columnManagementData = React.useMemo(
     (): ColumnManagementModalColumn[] =>
@@ -113,8 +100,8 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
     [setVisibleColumns, setIsColumnModalOpen],
   );
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalMode, setModalMode] = useState<AssessmentMode>("rvtools");
+  const [isDiscoveryApplianceModalOpen, setIsDiscoveryApplianceModalOpen] =
+    useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isSharingModalOpen, setIsSharingModalOpen] = useState(false);
   const [isUnsharingModalOpen, setIsUnsharingModalOpen] = useState(false);
@@ -155,17 +142,6 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
   ): void => {
     setSortBy({ columnKey, direction });
   };
-
-  const handleOpenModal = (mode: AssessmentMode): void => {
-    setModalMode(mode);
-    setIsModalOpen(true);
-  };
-
-  // Handle modal close - cancel handles everything (running job or completed assessment)
-  const handleCloseModal = useCallback((): void => {
-    void cancelRVToolsJob();
-    setIsModalOpen(false);
-  }, [cancelRVToolsJob]);
 
   const filterAttributes = useMemo(
     (): AttributeValueFilterAttribute[] => [
@@ -288,28 +264,6 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
     handleCloseDeleteModal();
   };
 
-  const handleSubmitRvtoolsAssessment = (payload: {
-    name: string;
-    files: File[];
-  }): void => {
-    if (payload.files.length === 0) return;
-    void createRVToolsJob(payload.name, payload.files);
-  };
-
-  const handlePartialRvtoolsUploadResolved = useCallback((): void => {
-    void completePartialRvtoolsUpload().then(() => {
-      setIsModalOpen(false);
-    });
-  }, [completePartialRvtoolsUpload]);
-
-  const onCreateRVToolAssessment = () => {
-    handleOpenModal("rvtools");
-  };
-
-  const onCreateDiscoveryApplianceAssessment = () => {
-    handleOpenModal("discoveryAppliance");
-  };
-
   return (
     <>
       {isTableEmpty() ? (
@@ -319,10 +273,12 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
               <AssessmentEmptyState
                 CreateAssessmentButton={
                   <CreateAssessmentDropdown
-                    onCreateRVToolAssessment={onCreateRVToolAssessment}
-                    onCreateDiscoveryApplianceAssessment={
-                      onCreateDiscoveryApplianceAssessment
+                    onCreateRVToolAssessment={
+                      rvtoolsVm.openRVtoolAssessmentModal
                     }
+                    onCreateDiscoveryApplianceAssessment={() => {
+                      setIsDiscoveryApplianceModalOpen(true);
+                    }}
                   />
                 }
               />
@@ -360,10 +316,12 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
                 </ToolbarItem>
                 <ToolbarItem>
                   <CreateAssessmentDropdown
-                    onCreateRVToolAssessment={onCreateRVToolAssessment}
-                    onCreateDiscoveryApplianceAssessment={
-                      onCreateDiscoveryApplianceAssessment
+                    onCreateRVToolAssessment={
+                      rvtoolsVm.openRVtoolAssessmentModal
                     }
+                    onCreateDiscoveryApplianceAssessment={() => {
+                      setIsDiscoveryApplianceModalOpen(true);
+                    }}
                   />
                 </ToolbarItem>
               </ToolbarContent>
@@ -389,31 +347,23 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
         </Stack>
       )}
 
-      {modalMode === "rvtools" ? (
+      {rvtoolsVm.isOpen && (
         <CreateRvtoolsAssessmentModal
-          mode="create"
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
-          onSubmit={handleSubmitRvtoolsAssessment}
-          onClearError={clearJobCreateError}
-          onClearRvtoolsUpload={clearRvtoolsUploadResults}
-          onStagedFileRemoved={({ fileName, fileSize }) => {
-            removeRvtoolsUploadResult(fileName, fileSize);
-          }}
-          isLoading={isCreatingJob}
-          error={jobCreateError}
-          isJobProcessing={isJobProcessing}
-          jobProgressValue={jobProgressValue}
-          jobError={jobError}
-          rvtoolsUpload={rvtoolsUpload}
-          resumePartialAssessmentId={rvtoolsPartialAssessmentId}
-          onPartialAssessmentResolved={handlePartialRvtoolsUploadResolved}
-          isNavigatingToReport={isNavigatingToReport}
+          isOpen={rvtoolsVm.isOpen}
+          onCancel={rvtoolsVm.onCancel}
+          onClose={rvtoolsVm.closeRVtoolAssessmentModal}
+          onSubmit={rvtoolsVm.onSubmit}
+          onClearError={rvtoolsVm.onClearError}
+          isLoading={rvtoolsVm.isLoading}
+          error={rvtoolsVm.error}
+          fileResults={rvtoolsVm.files}
         />
-      ) : (
+      )}
+
+      {isDiscoveryApplianceModalOpen && (
         <CreateDiscoveryAssessmentModal
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
+          isOpen={isDiscoveryApplianceModalOpen}
+          onClose={() => setIsDiscoveryApplianceModalOpen(false)}
           sources={sources}
         />
       )}

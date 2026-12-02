@@ -30,7 +30,8 @@ import { Link } from "react-router-dom";
 
 import { themeTooltipFlyoutProps } from "../../../lib/patternfly/flyoutAppendTo";
 import { routes } from "../../../routing/Routes";
-import CreateRvtoolsAssessmentModal from "../../assessment/views/create-rvtools/CreateRvtoolsAssessmentModal";
+import { useUpdateRVToolsAssessmentViewModel } from "../../assessment/view-models/useUpdateRvtoolsAssessmentViewModel";
+import UpdateRvtoolsAssessmentModal from "../../assessment/views/create-rvtools/UpdateRvtoolsAssessmentModal";
 import { AppPage } from "../../core/components/AppPage";
 import { HOME_TAB_LABELS } from "../../home/constants";
 import { fromGroupOptionId } from "../helpers/groupViewModel";
@@ -47,6 +48,7 @@ import { RvtoolsUploadWarning } from "./rvtools/RvtoolsUploadWarning";
 
 const ReportContent: React.FC = () => {
   const vm = useReportPageViewModel();
+  const rvtoolsVm = useUpdateRVToolsAssessmentViewModel(vm.assessmentId);
   const charts = useChartExport();
 
   const showRvtoolsAppendToast =
@@ -260,7 +262,7 @@ const ReportContent: React.FC = () => {
                 <Button
                   variant="primary"
                   icon={<RhUiAddCircleIcon />}
-                  onClick={vm.openAppendRvtoolsModal}
+                  onClick={rvtoolsVm.openRVtoolAssessmentModal}
                 >
                   Add RVTools files
                 </Button>
@@ -300,11 +302,6 @@ const ReportContent: React.FC = () => {
                       failures={batch.failures}
                       isDismissed={vm.isRvtoolsUploadWarningDismissed(batch.id)}
                       onDismiss={() => vm.dismissRvtoolsUploadWarning(batch.id)}
-                      canAddMoreRvtoolsFiles={
-                        vm.canAppendRvtoolsFiles &&
-                        vm.rvtoolsRemainingFileSlots > 0
-                      }
-                      onAddRvtoolsFiles={vm.openAppendRvtoolsFromErrorReview}
                     />
                   </StackItem>
                 ))
@@ -478,33 +475,18 @@ const ReportContent: React.FC = () => {
           </TabContentBody>
         </TabContent>
       </AppPage>
-      <CreateRvtoolsAssessmentModal
-        mode={vm.rvtoolsModalMode}
-        maxFiles={
-          vm.rvtoolsModalMode === "append"
-            ? vm.rvtoolsRemainingFileSlots
-            : undefined
-        }
-        isOpen={vm.isRvtoolsModalOpen}
-        onClose={vm.closeRvtoolsModal}
-        onSubmit={({ name, files }) => {
-          if (vm.rvtoolsModalMode === "append") {
-            void vm.appendRvtoolsFiles(files);
-          } else {
-            void vm.createRVToolsJob(name, files);
-          }
-        }}
-        isLoading={vm.isCreatingJob}
-        error={vm.jobCreateError}
-        isJobProcessing={vm.isJobProcessing}
-        jobProgressValue={vm.jobProgressValue}
-        jobError={vm.jobError}
-        rvtoolsUpload={vm.rvtoolsUpload}
-        isNavigatingToReport={vm.isNavigatingToReport}
-        onStagedFileRemoved={({ fileName, fileSize }) => {
-          vm.removeRvtoolsUploadResult(fileName, fileSize);
-        }}
-      />
+      {rvtoolsVm.isOpen && (
+        <UpdateRvtoolsAssessmentModal
+          isOpen={rvtoolsVm.isOpen}
+          onCancel={rvtoolsVm.onCancel}
+          onClose={rvtoolsVm.closeRVtoolAssessmentModal}
+          onSubmit={rvtoolsVm.onSubmit}
+          onClearError={rvtoolsVm.onClearError}
+          isLoading={rvtoolsVm.isLoading}
+          error={rvtoolsVm.error}
+          fileResults={rvtoolsVm.files}
+        />
+      )}
     </>
   );
 };

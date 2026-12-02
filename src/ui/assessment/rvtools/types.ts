@@ -20,4 +20,11 @@ export type RvtoolsFileValidationResult = {
   errorMessage?: string;
 };
 
+export type RvtoolsFileState = {
+  file: File;
+  status: RvtoolsFileValidationStatus;
+  progress: number;
+  errorMessage?: string;
+};
+
 export type RvtoolsFilesFieldMode = "create" | "append";

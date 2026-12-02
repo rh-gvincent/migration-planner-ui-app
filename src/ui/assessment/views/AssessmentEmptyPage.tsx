@@ -15,12 +15,14 @@ import { DiscoveryApplianceModal } from "../../environment/views/environment-mod
 import { HOME_TAB_LABELS } from "../../home/constants";
 import HomeScreenSubtitle from "../../home/views/HomeScreenSubtitle";
 import { useAssessmentEmptyPageViewModel } from "../view-models/useAssessmentEmptyPageViewModel";
+import { useCreateRVToolsAssessmentViewModel } from "../view-models/useCreateRvtoolsAssessmentViewModel";
 import { DiscoveryApplianceCard } from "./assessment-empty/DiscoveryApplianceCard";
 import { RvtoolsCard } from "./assessment-empty/RvtoolsCard";
 import CreateRvtoolsAssessmentModal from "./create-rvtools/CreateRvtoolsAssessmentModal";
 
 const AssessmentEmptyPageContent: React.FC = () => {
   const vm = useAssessmentEmptyPageViewModel();
+  const rvtoolsVm = useCreateRVToolsAssessmentViewModel();
 
   return (
     <AppPage
@@ -54,29 +56,25 @@ const AssessmentEmptyPageContent: React.FC = () => {
               />
             </GridItem>
             <GridItem md={6} xl2={4}>
-              <RvtoolsCard onSelect={vm.onSelectRvtools} />
+              <RvtoolsCard
+                onSelect={() => rvtoolsVm.openRVtoolAssessmentModal()}
+              />
             </GridItem>
           </Grid>
         </StackItem>
       </Stack>
-      <CreateRvtoolsAssessmentModal
-        mode="create"
-        isOpen={vm.isRvtoolsModalOpen}
-        onClose={vm.onCloseRvtoolsModal}
-        onSubmit={vm.onSubmitRvtoolsAssessment}
-        onClearError={vm.clearJobCreateError}
-        onClearRvtoolsUpload={vm.clearRvtoolsUploadResults}
-        onStagedFileRemoved={vm.onStagedRvtoolsFileRemoved}
-        onPartialAssessmentResolved={vm.onPartialRvtoolsUploadResolved}
-        isLoading={vm.isCreatingJob}
-        error={vm.jobCreateError}
-        isJobProcessing={vm.isJobProcessing}
-        jobProgressValue={vm.jobProgressValue}
-        jobError={vm.jobError}
-        rvtoolsUpload={vm.rvtoolsUpload}
-        resumePartialAssessmentId={vm.rvtoolsPartialAssessmentId}
-        isNavigatingToReport={vm.isNavigatingToReport}
-      />
+      {rvtoolsVm.isOpen && (
+        <CreateRvtoolsAssessmentModal
+          isOpen={rvtoolsVm.isOpen}
+          onCancel={rvtoolsVm.onCancel}
+          onClose={rvtoolsVm.closeRVtoolAssessmentModal}
+          onSubmit={rvtoolsVm.onSubmit}
+          onClearError={rvtoolsVm.onClearError}
+          isLoading={rvtoolsVm.isLoading}
+          error={rvtoolsVm.error}
+          fileResults={rvtoolsVm.files}
+        />
+      )}
       {vm.isDiscoveryApplianceModalOpen && (
         <DiscoveryApplianceModal
           initialState={{ mode: "create" }}

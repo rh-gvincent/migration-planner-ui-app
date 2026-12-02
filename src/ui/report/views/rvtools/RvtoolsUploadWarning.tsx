@@ -1,22 +1,21 @@
-import { css } from "@emotion/css";
-import { Alert, AlertActionCloseButton, Button } from "@patternfly/react-core";
+import {
+  Alert,
+  AlertActionCloseButton,
+  Button,
+  Content,
+  ContentVariants,
+} from "@patternfly/react-core";
 import React, { useState } from "react";
 
 import type { RvtoolsFileUploadResult } from "../../../../data/stores/JobsStore";
 import type { RvtoolsPendingUploadBatch } from "../../../../data/stores/rvtoolsLocalPersistence";
 import { RvtoolsFailedUploadsReviewPopover } from "./RvtoolsFailedUploadsReviewPopover";
 
-const bodyTextStyle = css`
-  margin-bottom: 0;
-`;
-
 export type RvtoolsUploadWarningProps = {
   batch: RvtoolsPendingUploadBatch;
   failures: RvtoolsFileUploadResult[];
   isDismissed: boolean;
   onDismiss: () => void;
-  canAddMoreRvtoolsFiles: boolean;
-  onAddRvtoolsFiles: () => void;
 };
 
 export const RvtoolsUploadWarning: React.FC<RvtoolsUploadWarningProps> = ({
@@ -24,8 +23,6 @@ export const RvtoolsUploadWarning: React.FC<RvtoolsUploadWarningProps> = ({
   failures,
   isDismissed,
   onDismiss,
-  canAddMoreRvtoolsFiles,
-  onAddRvtoolsFiles,
 }) => {
   const [isErrorReviewOpen, setIsErrorReviewOpen] = useState(false);
 
@@ -60,13 +57,11 @@ export const RvtoolsUploadWarning: React.FC<RvtoolsUploadWarningProps> = ({
       title={title}
       actionClose={<AlertActionCloseButton onClose={onDismiss} />}
     >
-      <p className={bodyTextStyle}>{bodySuffix}</p>
+      <Content component={ContentVariants.p}>{bodySuffix}</Content>
       <RvtoolsFailedUploadsReviewPopover
         failures={failures}
         isOpen={isErrorReviewOpen}
         onOpenChange={setIsErrorReviewOpen}
-        canAddMoreFiles={canAddMoreRvtoolsFiles}
-        onAddRvtoolsFiles={onAddRvtoolsFiles}
         reviewTrigger={
           <Button
             variant="link"

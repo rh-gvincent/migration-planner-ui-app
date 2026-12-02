@@ -52,7 +52,7 @@ export const isNameError = (error: Error | null): boolean => {
   if (!error) return false;
   const msg = error.message || "";
   return (
-    /assessment with name '.*' already exists/i.test(msg) ||
+    /assessment with name .* already exists/i.test(msg) ||
     /provided name.+invalid/i.test(msg)
   );
 };

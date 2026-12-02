@@ -1,279 +1,189 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useInjection } from "@openshift-migration-advisor/ioc";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { useNavigate } from "react-router-dom";
+import { useAsyncFn } from "react-use";
 
-import type {
-  RvtoolsFileUploadResult,
-  RvtoolsUploadState,
+import { Symbols } from "../../../config/Dependencies";
+import type { IJobsStore } from "../../../data/stores/interfaces/IJobsStore";
+import {
+  JOB_POLLING_INTERVAL,
+  TERMINAL_JOB_STATUSES,
 } from "../../../data/stores/JobsStore";
-import type { RvtoolsFileValidationResult } from "../rvtools";
-import { type RvtoolsStagedFile, useRvtoolsFileStaging } from "../rvtools";
+import { isNameError } from "../../../lib/common/ErrorParser";
+import { routes } from "../../../routing/Routes";
+import { getRvtoolsJobProgressValue } from "../rvtools/jobProgress";
+import type { RvtoolsFileState } from "../rvtools/types";
+import type { CreateRvtoolsAssessmentFormValues } from "../views/create-rvtools/types";
 
-export type StagedRvtoolsFileStatus = RvtoolsStagedFile["status"];
-export type StagedRvtoolsFile = RvtoolsStagedFile;
-export type CreateRvtoolsAssessmentModalMode = "create" | "append";
-
-export interface UseCreateRvtoolsAssessmentViewModelArgs {
-  mode: CreateRvtoolsAssessmentModalMode;
+export interface CreateRVToolsAssessmentViewModel {
   isOpen: boolean;
-  isFormDisabled: boolean;
-  maxFiles?: number;
-  onClearError?: () => void;
-  /** Clears persisted multi-file upload results so the modal does not re-apply a failed job. */
-  onClearRvtoolsUpload?: () => void;
-  onStagedFileRemoved?: (file: { fileName: string; fileSize: number }) => void;
-  resumePartialAssessmentId?: string;
-  onPartialAssessmentResolved?: () => void;
-  rvtoolsUpload?: RvtoolsUploadState;
-  defaultAssessmentName?: string;
-  isLoading?: boolean;
-  isJobProcessing?: boolean;
-  isNavigatingToReport?: boolean;
-  /** Progress of the in-flight backend job (0–100), for the active file row. */
-  jobProgressValue?: number;
+  openRVtoolAssessmentModal: () => void;
+  closeRVtoolAssessmentModal: () => void;
+  onSubmit: (payload: CreateRvtoolsAssessmentFormValues) => void;
+  onCancel: () => void;
+  onClearError: () => void;
+  isLoading: boolean;
+  error: Error | null;
+  files: RvtoolsFileState[];
 }
 
-export interface CreateRvtoolsAssessmentViewModel {
-  assessmentName: string;
-  setAssessmentName: (name: string) => void;
-  consentChecked: boolean;
-  setConsentChecked: (checked: boolean) => void;
-  stagedFiles: StagedRvtoolsFile[];
-  addFiles: (files: File[]) => void;
-  removeFile: (id: string) => void;
-  replaceFile: (id: string, file: File) => void;
-  applyUploadResults: (results: RvtoolsFileUploadResult[]) => void;
-  resetForm: () => void;
-  filePickerError: string;
-  nameValidationError: string;
-  validFileCount: number;
-  invalidFileCount: number;
-  submitableFileCount: number;
-  showReviewTable: boolean;
-  canSubmit: boolean;
-  primaryButtonLabel: string;
-  validateForm: () => boolean;
-  getStagedFilesForSubmit: () => File[];
-  allUploadResultsTerminal: boolean;
-}
+export const useCreateRVToolsAssessmentViewModel =
+  (): CreateRVToolsAssessmentViewModel => {
+    const navigate = useNavigate();
+    const jobsStore = useInjection<IJobsStore>(Symbols.JobsStore);
+    const jobState = useSyncExternalStore(
+      jobsStore.subscribe.bind(jobsStore),
+      jobsStore.getSnapshot.bind(jobsStore),
+    );
+    const [isOpen, setIsOpen] = useState(false);
+    const [files, setFiles] = useState<Record<string, RvtoolsFileState>>({});
 
-const toValidationResults = (
-  results: RvtoolsFileUploadResult[],
-): RvtoolsFileValidationResult[] =>
-  results.map((entry) => ({
-    fileName: entry.fileName,
-    fileSize: entry.fileSize,
-    status: entry.status,
-    errorMessage: entry.errorMessage,
-  }));
+    const [submitState, submit] = useAsyncFn(
+      async ({
+        name,
+        files: selectedFiles,
+      }: CreateRvtoolsAssessmentFormValues) => {
+        jobsStore.clearCreateError();
+        const job = await jobsStore.createRVToolsJob(name, selectedFiles);
+        if (job) {
+          jobsStore.startPolling(JOB_POLLING_INTERVAL);
+        }
+      },
+      [jobsStore],
+    );
 
-export const useCreateRvtoolsAssessmentViewModel = ({
-  mode,
-  isOpen,
-  isFormDisabled,
-  onClearError,
-  onClearRvtoolsUpload,
-  onStagedFileRemoved,
-  resumePartialAssessmentId,
-  onPartialAssessmentResolved,
-  maxFiles,
-  rvtoolsUpload,
-  defaultAssessmentName = "",
-  jobProgressValue = 0,
-}: UseCreateRvtoolsAssessmentViewModelArgs): CreateRvtoolsAssessmentViewModel => {
-  const [assessmentName, setAssessmentName] = useState("");
-  const [consentChecked, setConsentChecked] = useState(false);
-  const [nameValidationError, setNameValidationError] = useState("");
+    const onSubmit = useCallback(
+      (payload: CreateRvtoolsAssessmentFormValues): void => {
+        const initialFiles: Record<string, RvtoolsFileState> = {};
+        payload.files.forEach((file, index) => {
+          initialFiles[String(index)] = {
+            file,
+            status: "pending",
+            progress: 0,
+          };
+        });
+        setFiles(initialFiles);
+        void submit(payload);
+      },
+      [submit],
+    );
 
-  const staging = useRvtoolsFileStaging({
-    mode,
-    isActive: isOpen,
-    isDisabled: isFormDisabled,
-    resumePartialAssessmentId,
-    onClearError,
-    onStagedFileRemoved,
-    onPartialAssessmentResolved,
-    maxFiles,
-  });
+    const resetInitialState = (): void => {
+      setFiles({});
+    };
 
-  const isResumingPartialCreate = Boolean(
-    mode === "create" && resumePartialAssessmentId,
-  );
+    const openRVtoolAssessmentModal = useCallback((): void => {
+      resetInitialState();
+      setIsOpen(true);
+    }, []);
 
-  const hasStagingInProgress = useMemo(
-    () => staging.stagedFiles.some((entry) => entry.status === "staging"),
-    [staging.stagedFiles],
-  );
+    const closeRVtoolAssessmentModal = useCallback((): void => {
+      resetInitialState();
+      setIsOpen(false);
+    }, []);
 
-  const canSubmit =
-    staging.submitableFileCount > 0 &&
-    !hasStagingInProgress &&
-    (mode === "append" || consentChecked) &&
-    (mode === "append" || assessmentName.trim().length > 0);
+    const onCancel = useCallback((): void => {
+      void jobsStore.cancelRVToolsJob();
+      closeRVtoolAssessmentModal();
+    }, [jobsStore, closeRVtoolAssessmentModal]);
 
-  const primaryButtonLabel = useMemo(() => {
-    const submitCount = staging.submitableFileCount;
-    if (mode === "append") {
-      if (!staging.showReviewTable) {
-        return "Add files and update assessment";
+    const onClearError = useCallback((): void => {
+      resetInitialState();
+      jobsStore.clearCreateError();
+      jobsStore.clearRvtoolsUploadResults();
+    }, [jobsStore]);
+
+    useEffect(() => {
+      const uploadResults = jobState.rvtoolsUpload?.results;
+      if (!uploadResults) {
+        return;
       }
-      if (staging.invalidFileCount > 0) {
-        return submitCount === 1
-          ? "Add RVTools file"
-          : `Add ${submitCount} RVTools files`;
-      }
-      return "Add files and update assessment";
-    }
-    if (staging.showReviewTable && staging.submitableFileCount > 0) {
-      return staging.submitableFileCount === 1
-        ? "Create assessment with 1 file"
-        : `Create assessment with ${staging.submitableFileCount} files`;
-    }
-    if (isResumingPartialCreate) {
-      return submitCount === 1
-        ? "Add file to assessment"
-        : `Add ${submitCount} files to assessment`;
-    }
-    return "Create assessment";
-  }, [
-    isResumingPartialCreate,
-    mode,
-    staging.invalidFileCount,
-    staging.showReviewTable,
-    staging.submitableFileCount,
-  ]);
 
-  const resetForm = useCallback((): void => {
-    setAssessmentName("");
-    setConsentChecked(false);
-    setNameValidationError("");
-    staging.reset();
-  }, [staging]);
+      setFiles((current) => {
+        const next = { ...current };
 
-  const validateForm = useCallback((): boolean => {
-    let isValid = true;
-    if (mode === "create" && !assessmentName.trim()) {
-      setNameValidationError("Assessment name is required");
-      isValid = false;
-    } else {
-      setNameValidationError("");
-    }
-    if (staging.submitableFileCount === 0) {
-      isValid = false;
-    }
-    return isValid;
-  }, [assessmentName, mode, staging.submitableFileCount]);
+        uploadResults.forEach((result, index) => {
+          const key = String(index);
+          const previous = next[key];
+          if (!previous) {
+            return;
+          }
 
-  const applyUploadResults = useCallback(
-    (results: RvtoolsFileUploadResult[]): void => {
-      staging.applyValidationResults(toValidationResults(results), {
-        processingProgress: jobProgressValue,
+          next[key] = {
+            ...previous,
+            status: result.status,
+            progress: jobState.currentJob
+              ? getRvtoolsJobProgressValue(jobState.currentJob.status)
+              : 0,
+            errorMessage: result.errorMessage,
+          };
+        });
+
+        return next;
       });
-    },
-    [jobProgressValue, staging],
-  );
+    }, [jobState.currentJob, jobState.rvtoolsUpload]);
 
-  const lastAppliedUploadResultsKeyRef = useRef("");
+    const fileResults = useMemo(
+      (): RvtoolsFileState[] => Object.values(files),
+      [files],
+    );
 
-  const isAllInvalidJobFailureRecovery =
-    staging.showReviewTable &&
-    staging.validFileCount === 0 &&
-    staging.invalidFileCount > 0;
-
-  const allowRetryAfterJobFailure = useCallback((): void => {
-    if (!isAllInvalidJobFailureRecovery) {
-      return;
-    }
-    staging.prepareForJobRetry();
-    onClearRvtoolsUpload?.();
-    lastAppliedUploadResultsKeyRef.current = "";
-  }, [isAllInvalidJobFailureRecovery, onClearRvtoolsUpload, staging]);
-
-  const [defaultNameBoundToOpen, setDefaultNameBoundToOpen] = useState(false);
-
-  if (
-    isOpen &&
-    !defaultNameBoundToOpen &&
-    defaultAssessmentName &&
-    mode === "create"
-  ) {
-    setDefaultNameBoundToOpen(true);
-    setAssessmentName(defaultAssessmentName);
-  }
-  if (!isOpen && defaultNameBoundToOpen) {
-    setDefaultNameBoundToOpen(false);
-  }
-
-  useEffect(() => {
-    const results = rvtoolsUpload?.results;
-    if (!results?.length) {
-      lastAppliedUploadResultsKeyRef.current = "";
-      return;
-    }
-
-    const resultsKey = [
-      results
-        .map(
-          (entry) =>
-            `${entry.fileName}:${entry.fileSize}:${entry.status}:${entry.errorMessage ?? ""}`,
-        )
-        .join("|"),
-      results.some((entry) => entry.status === "processing")
-        ? String(jobProgressValue)
-        : "",
-    ].join("|");
-    if (resultsKey === lastAppliedUploadResultsKeyRef.current) {
-      return;
-    }
-    lastAppliedUploadResultsKeyRef.current = resultsKey;
-    queueMicrotask(() => {
-      applyUploadResults(results);
-    });
-  }, [applyUploadResults, jobProgressValue, rvtoolsUpload?.results]);
-
-  const allUploadResultsTerminal = Boolean(
-    rvtoolsUpload?.results?.length &&
-    rvtoolsUpload.results.every(
-      (entry) => entry.status === "valid" || entry.status === "invalid",
-    ),
-  );
-
-  return {
-    assessmentName,
-    setAssessmentName: (name: string) => {
-      setAssessmentName(name);
-      if (nameValidationError && name.trim()) {
-        setNameValidationError("");
+    const error = useMemo((): Error | null => {
+      if (jobState.createError && !isNameError(jobState.createError)) {
+        return jobState.createError;
       }
-      onClearError?.();
-      if (mode === "create" && name.trim()) {
-        allowRetryAfterJobFailure();
+
+      return null;
+    }, [jobState.createError]);
+
+    useEffect(() => {
+      const { currentJob } = jobState;
+
+      if (!currentJob) return;
+
+      if (!TERMINAL_JOB_STATUSES.includes(currentJob.status)) {
+        return;
       }
-    },
-    consentChecked,
-    setConsentChecked,
-    stagedFiles: staging.stagedFiles,
-    addFiles: staging.addFiles,
-    removeFile: staging.removeFile,
-    replaceFile: (id: string, file: File) => {
-      const replacedInvalid = staging.stagedFiles.some(
-        (entry) => entry.id === id && entry.status === "invalid",
-      );
-      staging.replaceFile(id, file);
-      if (replacedInvalid) {
-        onClearError?.();
+
+      jobsStore.stopPolling();
+
+      const jobHasError =
+        currentJob.status === "cancelled" || currentJob.status === "failed";
+      if (jobHasError) {
+        return;
       }
-    },
-    applyUploadResults,
-    resetForm,
-    filePickerError: staging.filePickerError,
-    nameValidationError,
-    validFileCount: staging.validFileCount,
-    invalidFileCount: staging.invalidFileCount,
-    submitableFileCount: staging.submitableFileCount,
-    showReviewTable: staging.showReviewTable,
-    canSubmit,
-    primaryButtonLabel,
-    validateForm,
-    getStagedFilesForSubmit: staging.getFilesForSubmit,
-    allUploadResultsTerminal,
+
+      if (currentJob.assessmentId === undefined) {
+        return;
+      }
+
+      void navigate(routes.assessmentReport(currentJob.assessmentId));
+      jobsStore.reset();
+    }, [jobState, jobsStore, navigate]);
+
+    const isJobProcessing = Boolean(
+      jobState.currentJob &&
+      !TERMINAL_JOB_STATUSES.includes(jobState.currentJob.status),
+    );
+
+    return {
+      isOpen,
+      openRVtoolAssessmentModal,
+      closeRVtoolAssessmentModal,
+      onCancel,
+      onSubmit,
+      onClearError,
+      isLoading:
+        jobState.isCreating ||
+        (jobState.currentJob === null && submitState.loading) ||
+        isJobProcessing,
+      error,
+      files: fileResults,
+    };
   };
-};

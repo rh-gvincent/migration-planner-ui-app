@@ -1,10 +1,14 @@
-import { css } from "@emotion/css";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { TextInputFormGroup } from "@openshift-migration-advisor/shared-components";
 import {
   Alert,
   Button,
   Checkbox,
+  Content,
+  ContentVariants,
   Form,
   FormGroup,
+  FormHelperText,
   HelperText,
   HelperTextItem,
   Modal,
@@ -13,263 +17,180 @@ import {
   ModalHeader,
   Stack,
   StackItem,
-  TextInput,
 } from "@patternfly/react-core";
 import { RhUiExternalLinkIcon } from "@patternfly/react-icons";
 import React from "react";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 
-import type { RvtoolsUploadState } from "../../../../data/stores/JobsStore";
-import { isNameError } from "../../../../lib/common/ErrorParser";
 import {
-  RVTOOLS_APPEND_ALL_FAILED_MODAL_MESSAGE,
-  RVTOOLS_APPEND_ALL_FAILED_MODAL_TITLE,
-} from "../../helpers/rvtoolsUploadOutcome";
-import { RVTOOLS_DATA_SHARING_URL, RvtoolsFilesField } from "../../rvtools";
-import {
-  type CreateRvtoolsAssessmentModalMode,
-  useCreateRvtoolsAssessmentViewModel,
-} from "../../view-models/useCreateRvtoolsAssessmentViewModel";
+  MAX_RVTOOLS_FILES,
+  RVTOOLS_ACCEPT,
+  RVTOOLS_DATA_SHARING_URL,
+  RVTOOLS_FILE_REQUIREMENTS_URL,
+} from "../../rvtools/constants";
+import { MultipleFilesInputFormGroup } from "../../rvtools/MultipleFilesInputFormGroup";
+import type { RvtoolsFileState } from "../../rvtools/types";
+import type { CreateRvtoolsAssessmentFormValues } from "./types";
+import { createRVToolValidationSchema } from "./validation";
 
 export interface CreateRvtoolsAssessmentModalProps {
-  mode: CreateRvtoolsAssessmentModalMode;
   isOpen: boolean;
+  onCancel: () => void;
   onClose: () => void;
-  onSubmit: (payload: { name: string; files: File[] }) => void;
+  onSubmit?: (payload: CreateRvtoolsAssessmentFormValues) => void;
   onClearError?: () => void;
-  onClearRvtoolsUpload?: () => void;
-  onStagedFileRemoved?: (file: { fileName: string; fileSize: number }) => void;
   isLoading?: boolean;
   error?: Error | null;
-  /** `true` while the job is actively processing (non-terminal status). */
-  isJobProcessing?: boolean;
-  jobProgressValue?: number;
-  jobError?: Error | null;
-  rvtoolsUpload?: RvtoolsUploadState;
-  resumePartialAssessmentId?: string;
-  onPartialAssessmentResolved?: () => void;
-  isNavigatingToReport?: boolean;
-  defaultAssessmentName?: string;
-  maxFiles?: number;
+  fileResults?: RvtoolsFileState[];
 }
 
-const isAbortError = (error: Error | null): boolean => {
-  if (!error) return false;
-  const message = error.message || "";
-  return (
-    (typeof (error as { name?: unknown }).name === "string" &&
-      (error as { name: string }).name === "AbortError") ||
-    (error instanceof DOMException &&
-      typeof error.message === "string" &&
-      /aborted/i.test(error.message)) ||
-    /aborted/i.test(message)
-  );
-};
+const FORM_ID = "create-rvtools-assessment-form";
 
 export const CreateRvtoolsAssessmentModal: React.FC<
   CreateRvtoolsAssessmentModalProps
 > = ({
-  mode,
   isOpen,
+  onCancel,
   onClose,
   onSubmit,
   onClearError,
-  onClearRvtoolsUpload,
-  onStagedFileRemoved,
   isLoading = false,
   error = null,
-  isJobProcessing = false,
-  jobProgressValue = 0,
-  jobError = null,
-  rvtoolsUpload,
-  resumePartialAssessmentId,
-  onPartialAssessmentResolved,
-  isNavigatingToReport = false,
-  defaultAssessmentName = "",
-  maxFiles,
+  fileResults = [],
 }) => {
-  const isFormDisabled = isLoading || isJobProcessing || isNavigatingToReport;
-
-  const vm = useCreateRvtoolsAssessmentViewModel({
-    mode,
-    isOpen,
-    isFormDisabled,
-    onClearError,
-    onClearRvtoolsUpload,
-    onStagedFileRemoved,
-    resumePartialAssessmentId,
-    onPartialAssessmentResolved,
-    maxFiles,
-    rvtoolsUpload,
-    defaultAssessmentName,
-    isLoading,
-    isJobProcessing,
-    isNavigatingToReport,
-    jobProgressValue,
+  const methods = useForm<CreateRvtoolsAssessmentFormValues>({
+    resolver: yupResolver(createRVToolValidationSchema),
+    mode: "onTouched",
+    defaultValues: {
+      name: "",
+      consentChecked: false,
+      files: [],
+    },
   });
+  const {
+    formState: { errors: formErrors },
+  } = methods;
 
-  const effectiveError = jobError || error;
-  const hasNameError = isNameError(effectiveError);
-  const hasGeneralApiError =
-    !!effectiveError &&
-    !isNameError(effectiveError) &&
-    !isAbortError(effectiveError);
-
-  const nameErrorToDisplay =
-    vm.nameValidationError || (hasNameError ? effectiveError?.message : "");
-
-  const handleClose = (): void => {
-    vm.resetForm();
-    onClearError?.();
-    onClose();
-  };
-
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    if (!vm.validateForm() || !vm.canSubmit) {
-      return;
-    }
-
-    onSubmit({
-      name: vm.assessmentName.trim(),
-      files: vm.getStagedFilesForSubmit(),
+  const handleFormSubmit = (
+    values: CreateRvtoolsAssessmentFormValues,
+  ): void => {
+    onSubmit?.({
+      name: values.name.trim(),
+      consentChecked: values.consentChecked,
+      files: values.files,
     });
   };
 
-  const showReviewApiError =
-    hasGeneralApiError && !vm.showReviewTable && !vm.canSubmit;
-
-  const isButtonDisabled =
-    !vm.canSubmit ||
-    isLoading ||
-    !!nameErrorToDisplay ||
-    !!vm.filePickerError ||
-    showReviewApiError ||
-    isJobProcessing ||
-    isNavigatingToReport;
-
-  const title =
-    mode === "append" ? "Add RVTools files" : "Create assessment from RVTools";
-
-  const showNoAssessmentCreatedAlert =
-    mode === "create" &&
-    vm.showReviewTable &&
-    vm.invalidFileCount > 0 &&
-    vm.validFileCount === 0 &&
-    !resumePartialAssessmentId &&
-    vm.allUploadResultsTerminal;
-
-  const showNoFilesAddedAlert =
-    mode === "append" &&
-    vm.showReviewTable &&
-    vm.invalidFileCount > 0 &&
-    vm.validFileCount === 0 &&
-    vm.allUploadResultsTerminal;
-
   return (
-    <Modal variant="medium" isOpen={isOpen} onClose={handleClose}>
-      <ModalHeader title={title} />
+    <Modal variant="medium" isOpen={isOpen} onClose={onClose}>
+      <ModalHeader title="Create assessment from RVTools" />
       <ModalBody>
         <Stack hasGutter>
-          {showNoFilesAddedAlert ? (
+          {error && (
             <StackItem>
               <Alert
                 variant="danger"
                 isInline
-                title={RVTOOLS_APPEND_ALL_FAILED_MODAL_TITLE}
+                title="An error occurred while creating the assessment"
               >
-                {RVTOOLS_APPEND_ALL_FAILED_MODAL_MESSAGE}
+                {error.message}
               </Alert>
             </StackItem>
-          ) : null}
-          {showNoAssessmentCreatedAlert ? (
-            <StackItem>
-              <Alert variant="danger" isInline title="No assessment created">
-                None of the files could be processed. Replace the files to
-                continue, or cancel to start a new upload.
-              </Alert>
-            </StackItem>
-          ) : null}
+          )}
           <StackItem>
-            <Form id="rvtools-assessment-form" onSubmit={handleSubmit}>
-              {mode === "create" && (
-                <FormGroup
+            <FormProvider<CreateRvtoolsAssessmentFormValues> {...methods}>
+              <Form
+                id={FORM_ID}
+                noValidate
+                onSubmit={(event) => {
+                  void methods.handleSubmit(handleFormSubmit)(event);
+                }}
+              >
+                <TextInputFormGroup
+                  id="rvtools-assessment-name"
+                  name="name"
                   label="Assessment name"
+                  placeholder="Enter assessment name"
                   isRequired
-                  fieldId="rvtools-assessment-name"
-                >
-                  <TextInput
-                    isRequired
-                    type="text"
-                    id="rvtools-assessment-name"
-                    name="rvtools-assessment-name"
-                    value={vm.assessmentName}
-                    onChange={(_event, value) => vm.setAssessmentName(value)}
-                    validated={nameErrorToDisplay ? "error" : "default"}
-                    placeholder="Enter assessment name"
-                    isDisabled={isFormDisabled}
-                  />
-                  {nameErrorToDisplay && (
-                    <HelperText>
-                      <HelperTextItem variant="error">
-                        {nameErrorToDisplay}
-                      </HelperTextItem>
-                    </HelperText>
-                  )}
-                </FormGroup>
-              )}
+                  isDisabled={isLoading}
+                />
 
-              <RvtoolsFilesField
-                mode={mode}
-                isDisabled={isFormDisabled}
-                stagedFiles={vm.stagedFiles}
-                filePickerError={vm.filePickerError}
-                showReviewTable={vm.showReviewTable}
-                onAddFiles={vm.addFiles}
-                onRemoveFile={vm.removeFile}
-                onReplaceFile={vm.replaceFile}
-                fieldId="rvtools-files"
-                maxFiles={maxFiles}
-              />
-
-              {mode === "create" ? (
-                <Checkbox
-                  id="rvtools-data-share-consent"
-                  label={
-                    <>
-                      I agree to share aggregated data about my environment with
-                      Red Hat.{" "}
+                <MultipleFilesInputFormGroup
+                  id="rvtools-files"
+                  name="files"
+                  label="RVTools files (Excel)"
+                  description={
+                    <Content component={ContentVariants.p}>
+                      Select one or more Excel files from RVTools. Multiple
+                      files are merged into one assessment. An assessment will
+                      be created from files that process successfully. Files
+                      with errors will be excluded.
+                      <br />
                       <a
-                        href={RVTOOLS_DATA_SHARING_URL}
+                        href={RVTOOLS_FILE_REQUIREMENTS_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Learn more <RhUiExternalLinkIcon />
+                        RVTools file requirements
                       </a>
-                    </>
+                    </Content>
                   }
-                  isChecked={vm.consentChecked}
-                  onChange={(_event, checked) => {
-                    vm.setConsentChecked(Boolean(checked));
-                  }}
                   isRequired
-                  isDisabled={isFormDisabled}
+                  isDisabled={isLoading}
+                  accept={RVTOOLS_ACCEPT}
+                  maxFiles={MAX_RVTOOLS_FILES}
+                  fileResults={fileResults}
+                  onClearError={onClearError}
                 />
-              ) : null}
-            </Form>
+
+                <FormGroup fieldId="rvtools-data-share-consent" isRequired>
+                  <Controller
+                    control={methods.control}
+                    name="consentChecked"
+                    render={({ field }) => (
+                      <Checkbox
+                        id="rvtools-data-share-consent"
+                        name={field.name}
+                        label={
+                          <>
+                            I agree to share aggregated data about my
+                            environment with Red Hat.{" "}
+                            <a
+                              href={RVTOOLS_DATA_SHARING_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Learn more <RhUiExternalLinkIcon />
+                            </a>
+                          </>
+                        }
+                        isChecked={field.value}
+                        onChange={(_event, checked) => field.onChange(checked)}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
+                        isDisabled={isLoading}
+                        aria-invalid={Boolean(formErrors.consentChecked)}
+                        aria-describedby={
+                          formErrors.consentChecked
+                            ? "rvtools-data-share-consent-error"
+                            : undefined
+                        }
+                      />
+                    )}
+                  />
+                  {formErrors.consentChecked?.message && (
+                    <FormHelperText id="rvtools-data-share-consent-error">
+                      <HelperText>
+                        <HelperTextItem variant="error">
+                          {formErrors.consentChecked.message}
+                        </HelperTextItem>
+                      </HelperText>
+                    </FormHelperText>
+                  )}
+                </FormGroup>
+              </Form>
+            </FormProvider>
           </StackItem>
-          {showReviewApiError ? (
-            <StackItem>
-              <Alert
-                variant="danger"
-                title="Failed to create assessment"
-                className={css({ whiteSpace: "pre-line" })}
-                isInline
-              >
-                {effectiveError?.message ||
-                  "An error occurred while creating the assessment"}
-              </Alert>
-            </StackItem>
-          ) : null}
         </Stack>
       </ModalBody>
       <ModalFooter>
@@ -277,17 +198,22 @@ export const CreateRvtoolsAssessmentModal: React.FC<
           key="create"
           variant="primary"
           type="submit"
-          form="rvtools-assessment-form"
-          isDisabled={isButtonDisabled}
-          isLoading={isLoading || isJobProcessing || isNavigatingToReport}
+          form={FORM_ID}
+          isDisabled={isLoading || !methods.formState.isValid}
+          isLoading={isLoading}
         >
-          {vm.primaryButtonLabel}
+          Create assessment
         </Button>
         <Button
           key="cancel"
           variant="link"
-          onClick={handleClose}
-          isDisabled={isNavigatingToReport}
+          onClick={() => {
+            if (isLoading) {
+              onCancel();
+            } else {
+              onClose();
+            }
+          }}
         >
           Cancel
         </Button>

@@ -9,8 +9,6 @@ export {
   formatRvtoolsBackendErrorMessage,
   formatRvtoolsFileSize,
 } from "./formatters";
-export type { RvtoolsFilesFieldProps } from "./RvtoolsFilesField";
-export { RvtoolsFilesField } from "./RvtoolsFilesField";
 export type {
   RvtoolsFilesFieldMode,
   RvtoolsFileValidationResult,

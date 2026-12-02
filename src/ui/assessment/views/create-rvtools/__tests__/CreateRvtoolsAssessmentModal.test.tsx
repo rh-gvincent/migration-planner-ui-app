@@ -1,137 +1,115 @@
 import "@testing-library/jest-dom";
 
-import {
-  cleanup,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import type { RvtoolsUploadState } from "../../../../../data/stores/JobsStore";
-import {
-  RVTOOLS_APPEND_ALL_FAILED_MODAL_MESSAGE,
-  RVTOOLS_APPEND_ALL_FAILED_MODAL_TITLE,
-} from "../../../helpers/rvtoolsUploadOutcome";
-import { MAX_RVTOOLS_FILES } from "../../../rvtools";
-import CreateRvtoolsAssessmentModal from "../CreateRvtoolsAssessmentModal";
+import { CreateRvtoolsAssessmentModal } from "../CreateRvtoolsAssessmentModal";
 
 const makeFile = (name: string): File =>
-  new File(["content"], name, {
+  new File(["rvtools data"], name, {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
 
-const renderAppendModal = (rvtoolsUpload?: RvtoolsUploadState) =>
+const renderForm = (onSubmit = vi.fn()) =>
   render(
     <CreateRvtoolsAssessmentModal
-      mode="append"
       isOpen
+      onCancel={vi.fn()}
       onClose={vi.fn()}
-      onSubmit={vi.fn()}
-      rvtoolsUpload={rvtoolsUpload}
+      onSubmit={onSubmit}
     />,
   );
 
-const stageFiles = async (files: File[]): Promise<void> => {
-  const user = userEvent.setup();
-  const fileInput = document.querySelector('input[type="file"][multiple]');
-  if (!(fileInput instanceof HTMLInputElement)) {
-    throw new Error("RVTools file input not found");
-  }
-  await user.upload(fileInput, files);
-  await waitFor(() => {
-    expect(
-      screen.getByText(
-        `${files.length} of ${MAX_RVTOOLS_FILES} files selected`,
-      ),
-    ).toBeInTheDocument();
-  });
-};
-
-afterEach(() => {
-  cleanup();
-});
-
-describe("CreateRvtoolsAssessmentModal", () => {
-  it("shows the all-failed append alert in the modal when every uploaded file is invalid", async () => {
-    const badFile = makeFile("invalid-third-file.xlsx");
-    const { rerender } = renderAppendModal();
-
-    await stageFiles([badFile]);
-
-    rerender(
-      <CreateRvtoolsAssessmentModal
-        mode="append"
-        isOpen
-        onClose={vi.fn()}
-        onSubmit={vi.fn()}
-        rvtoolsUpload={{
-          results: [
-            {
-              fileName: badFile.name,
-              fileSize: badFile.size,
-              status: "invalid",
-              errorMessage:
-                "File could not be read. Export a new copy from RVTools.",
-            },
-          ],
-        }}
-      />,
-    );
-
-    await waitFor(() => {
-      expect(
-        screen.getByText(RVTOOLS_APPEND_ALL_FAILED_MODAL_TITLE),
-      ).toBeInTheDocument();
-    });
+describe("CreateRvtoolsAssessmentModal form", () => {
+  it("renders the assessment name and consent fields", () => {
+    const { getByRole } = renderForm();
 
     expect(
-      screen.getByText(RVTOOLS_APPEND_ALL_FAILED_MODAL_MESSAGE),
+      getByRole("textbox", { name: /Assessment name/i }),
     ).toBeInTheDocument();
     expect(
-      within(screen.getByRole("dialog")).queryByText("No assessment created"),
-    ).not.toBeInTheDocument();
+      getByRole("checkbox", {
+        name: /I agree to share aggregated data about my environment with Red Hat/i,
+      }),
+    ).toBeInTheDocument();
+    expect(getByRole("button", { name: "Select files" })).toBeInTheDocument();
   });
 
-  it("does not show the all-failed append alert when some files in the batch succeeded", async () => {
-    const goodFile = makeFile("good.xlsx");
-    const badFile = makeFile("bad.xlsx");
-    const { rerender } = renderAppendModal();
+  it("submits the trimmed name and checked consent", async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    const { getAllByText, getByLabelText, getByRole } = renderForm(onSubmit);
+    const files = [makeFile("rvtools-one.xlsx"), makeFile("rvtools-two.xlsx")];
+    const fileInput = document.querySelector('input[type="file"][multiple]');
+    if (!(fileInput instanceof HTMLInputElement)) {
+      throw new Error("Multiple RVTools file input not found");
+    }
 
-    await stageFiles([goodFile, badFile]);
-
-    rerender(
-      <CreateRvtoolsAssessmentModal
-        mode="append"
-        isOpen
-        onClose={vi.fn()}
-        onSubmit={vi.fn()}
-        rvtoolsUpload={{
-          results: [
-            {
-              fileName: goodFile.name,
-              fileSize: goodFile.size,
-              status: "valid",
-            },
-            {
-              fileName: badFile.name,
-              fileSize: badFile.size,
-              status: "invalid",
-              errorMessage: "bad file",
-            },
-          ],
-        }}
-      />,
-    );
-
+    await user.upload(fileInput, files);
+    expect(
+      getByLabelText("Upload progress for rvtools-one.xlsx"),
+    ).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText("Invalid")).toBeInTheDocument();
+      expect(getAllByText("100%")).toHaveLength(files.length);
     });
 
-    expect(
-      screen.queryByText(RVTOOLS_APPEND_ALL_FAILED_MODAL_TITLE),
-    ).not.toBeInTheDocument();
+    await user.type(
+      getByRole("textbox", { name: /Assessment name/i }),
+      "  RVTools assessment  ",
+    );
+    await user.click(
+      getByRole("checkbox", {
+        name: /I agree to share aggregated data about my environment with Red Hat/i,
+      }),
+    );
+    await waitFor(() => {
+      expect(getByRole("button", { name: /Create assessment/i })).toBeEnabled();
+    });
+    await user.click(getByRole("button", { name: /Create assessment/i }));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({
+        name: "RVTools assessment",
+        consentChecked: true,
+        files,
+      });
+    });
+  });
+
+  it("keeps the submit button disabled while the form is invalid", () => {
+    const onSubmit = vi.fn();
+    const { getByRole } = renderForm(onSubmit);
+
+    expect(getByRole("button", { name: /Create assessment/i })).toBeDisabled();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("enables submit after all Yup-validated fields are valid", async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    const { getByRole } = renderForm(onSubmit);
+    const createButton = getByRole("button", { name: /Create assessment/i });
+
+    await user.type(
+      getByRole("textbox", { name: /Assessment name/i }),
+      "Assessment",
+    );
+    expect(createButton).toBeDisabled();
+
+    await user.click(
+      getByRole("checkbox", {
+        name: /I agree to share aggregated data about my environment with Red Hat/i,
+      }),
+    );
+    const fileInput = document.querySelector('input[type="file"][multiple]');
+    if (!(fileInput instanceof HTMLInputElement)) {
+      throw new Error("Multiple RVTools file input not found");
+    }
+    await user.upload(fileInput, makeFile("assessment.xlsx"));
+
+    await waitFor(() => {
+      expect(createButton).toBeEnabled();
+    });
   });
 });
