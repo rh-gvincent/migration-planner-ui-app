@@ -30,6 +30,31 @@ describe("versionStatusLogic", () => {
     ).toBe(AGENT_LABEL_IMAGE_DOWNLOADED);
   });
 
+  it('returns "download-pending" when disconnected with no agentVersion', () => {
+    expect(
+      getAgentVersionCellStatus({
+        displayStatus: "not-connected",
+        isUploadedManually: false,
+        isConnected: false,
+        agentVersion: null,
+      }),
+    ).toBe("download-pending");
+  });
+
+  it('returns "download-pending" when version is null despite a warning', () => {
+    expect(
+      getAgentVersionCellStatus({
+        displayStatus: "not-connected",
+        isUploadedManually: false,
+        isConnected: false,
+        agentVersion: null,
+        agentVersionWarning:
+          "No version information available for this OVA, so in-place updates are not supported. Deploy a new OVA to update this source.",
+        applianceUpdateSupported: false,
+      }),
+    ).toBe("download-pending");
+  });
+
   it('returns "update-available" when in-place update is supported', () => {
     expect(
       getAgentVersionCellStatus({
@@ -80,6 +105,7 @@ describe("versionStatusLogic", () => {
         displayStatus: "not-connected",
         isUploadedManually: false,
         isConnected: false,
+        agentVersion: "0.8.0",
         agentVersionWarning:
           "does not support in-place updates. Deploy a new OVA",
       }),
@@ -92,6 +118,7 @@ describe("versionStatusLogic", () => {
         displayStatus: "not-connected",
         isUploadedManually: false,
         isConnected: false,
+        agentVersion: "1.2.0",
         agentVersionWarning: "Version mismatch",
       }),
     ).toBe("outdated");
@@ -100,6 +127,7 @@ describe("versionStatusLogic", () => {
         displayStatus: "not-connected",
         isUploadedManually: false,
         isConnected: false,
+        agentVersion: "1.2.0",
         agentVersionWarning: "Version mismatch",
       }),
     ).toBe(false);
@@ -119,6 +147,7 @@ describe("versionStatusLogic", () => {
         displayStatus: "not-connected",
         isUploadedManually: false,
         isConnected: false,
+        agentVersion: "1.2.0",
         agentVersionWarning: "Update available",
         applianceUpdateSupported: true,
       }),

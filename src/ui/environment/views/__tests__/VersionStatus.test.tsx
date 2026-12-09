@@ -40,6 +40,7 @@ describe("VersionStatus", () => {
         displayStatus="not-connected"
         isUploadedManually={false}
         isConnected={false}
+        agentVersion="1.2.0"
         agentVersionWarning="You previously downloaded version 1.2.0."
         applianceUpdateSupported
         onDownloadAgentImage={onDownload}

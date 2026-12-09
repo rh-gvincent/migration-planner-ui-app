@@ -58,6 +58,14 @@ export const getAgentVersionCellStatus = (
     return "not-available";
   }
 
+  if (
+    displayStatus === "not-connected" &&
+    !isUploadedManually &&
+    !agentVersion
+  ) {
+    return "download-pending";
+  }
+
   const inPlaceSupported = resolveInPlaceUpdateSupported(
     input.applianceUpdateSupported,
     input.agentVersionWarning,
@@ -76,7 +84,7 @@ export const getAgentVersionCellStatus = (
   }
 
   if (displayStatus === "not-connected" && !isUploadedManually) {
-    return agentVersion ? "image-downloaded" : "download-pending";
+    return "image-downloaded";
   }
 
   if (isConnected || displayStatus !== "not-connected") {
