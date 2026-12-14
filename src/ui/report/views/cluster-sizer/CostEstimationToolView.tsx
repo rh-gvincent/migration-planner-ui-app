@@ -17,11 +17,12 @@ import { GenerateCostEstimationPlainTextOutput } from "../../view-models/Generat
 import { useCostEstimationToolViewModel } from "../../view-models/useCostEstimationToolViewModel";
 import { getRecommendationToolTitle } from "../migration-recommendations/constants";
 import CostEstimationForm from "./cost-estimation/CostEstimationForm";
-import CostEstimationResult, {
+import {
+  CostEstimationResult,
   CostEstimationResultSkeleton,
 } from "./cost-estimation/CostEstimationResult";
 import { type RecommendationPhase } from "./RecommendationTemplate";
-import RecommendationToolActions from "./RecommendationToolActions";
+import { RecommendationToolActions } from "./RecommendationToolActions";
 
 interface CostEstimationToolViewProps {
   onBack: () => void;

@@ -172,7 +172,7 @@ const MEMORY_OVERCOMMIT_RATIO_MAP: Record<
 /**
  * Convert numeric CPU over-commit ratio to API enum format
  */
-export const cpuOvercommitRatioToApiEnum = (
+const cpuOvercommitRatioToApiEnum = (
   ratio: OvercommitRatio,
 ): ClusterRequirementsRequest["cpuOverCommitRatio"] => {
   return CPU_OVERCOMMIT_RATIO_MAP[ratio];
@@ -181,7 +181,7 @@ export const cpuOvercommitRatioToApiEnum = (
 /**
  * Convert numeric memory over-commit ratio to API enum format
  */
-export const memoryOvercommitRatioToApiEnum = (
+const memoryOvercommitRatioToApiEnum = (
   ratio: MemoryOvercommitRatio,
 ): ClusterRequirementsRequest["memoryOverCommitRatio"] => {
   return MEMORY_OVERCOMMIT_RATIO_MAP[ratio];

@@ -239,5 +239,3 @@ export const UtilizationComparisonCards: React.FC<
 };
 
 UtilizationComparisonCards.displayName = "UtilizationComparisonCards";
-
-export default UtilizationComparisonCards;

@@ -346,5 +346,3 @@ export const StandaloneCostEstimationResult: React.FC<
 };
 
 StandaloneCostEstimationResult.displayName = "StandaloneCostEstimationResult";
-
-export default StandaloneCostEstimationResult;

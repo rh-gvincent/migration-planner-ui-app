@@ -6,7 +6,11 @@ import type {
 } from "@openshift-migration-advisor/planner-sdk";
 import React, { useCallback, useMemo, useState } from "react";
 
-import { ALL_CLUSTERS_ID } from "../helpers/clusterViewModel";
+import {
+  ALL_CLUSTERS_ID,
+  buildClusterViewModel,
+  type ClusterViewModel,
+} from "../helpers/clusterViewModel";
 import {
   ALL_VMS_GROUP_ID,
   buildGroupViewModel,
@@ -17,10 +21,6 @@ import {
   buildViewingScopeCounts,
   formatReportScopeCounts,
 } from "../helpers/reportScopeSummary";
-import {
-  buildClusterViewModel,
-  type ClusterViewModel,
-} from "../views/assessment-report/ClusterView";
 import type { ExampleClusterData } from "../views/example-data/clusterSizingFixture";
 import { EXAMPLE_SIZING_MAP } from "../views/example-data/clusterSizingFixture";
 import { getExampleInventory } from "../views/example-data/inventoryFixture";

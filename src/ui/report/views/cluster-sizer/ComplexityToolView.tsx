@@ -5,7 +5,7 @@ import type { UseComplexityToolOptions } from "../../view-models/RecommendationT
 import { useComplexityToolViewModel } from "../../view-models/useComplexityToolViewModel";
 import { getRecommendationToolTitle } from "../migration-recommendations/constants";
 import { ComplexityResult } from "./ComplexityResult";
-import MigrationComplexityHelpPopover from "./MigrationComplexityHelpPopover";
+import { MigrationComplexityHelpPopover } from "./MigrationComplexityHelpPopover";
 
 interface ComplexityToolViewProps {
   onBack: () => void;
@@ -56,5 +56,3 @@ export const ComplexityToolView: React.FC<ComplexityToolViewProps> = ({
 };
 
 ComplexityToolView.displayName = "ComplexityToolView";
-
-export default ComplexityToolView;

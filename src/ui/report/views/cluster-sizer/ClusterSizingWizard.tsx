@@ -82,5 +82,3 @@ export const ClusterSizingWizard: React.FC<ClusterSizingWizardProps> = ({
 };
 
 ClusterSizingWizard.displayName = "ClusterSizingWizard";
-
-export default ClusterSizingWizard;

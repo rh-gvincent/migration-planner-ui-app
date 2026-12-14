@@ -10,7 +10,7 @@ import {
 import { AngleLeftIcon } from "@patternfly/react-icons";
 import React from "react";
 
-export interface ToolProps {
+export interface ToolLayoutProps {
   title: string;
   help?: React.ReactNode;
   description?: React.ReactNode;
@@ -20,7 +20,7 @@ export interface ToolProps {
   children: React.ReactNode;
 }
 
-export const ToolLayout: React.FC<ToolProps> = ({
+export const ToolLayout: React.FC<ToolLayoutProps> = ({
   title,
   help,
   description,
@@ -77,5 +77,3 @@ export const ToolLayout: React.FC<ToolProps> = ({
 };
 
 ToolLayout.displayName = "ToolLayout";
-
-export default ToolLayout;

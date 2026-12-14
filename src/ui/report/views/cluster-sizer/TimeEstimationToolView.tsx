@@ -12,7 +12,7 @@ import {
   type RecommendationPhase,
   RecommendationTemplate,
 } from "./RecommendationTemplate";
-import RecommendationToolActions from "./RecommendationToolActions";
+import { RecommendationToolActions } from "./RecommendationToolActions";
 import { TimeEstimationForm } from "./TimeEstimationForm";
 import {
   generateTimeEstimationPlainText,
@@ -107,5 +107,3 @@ export const TimeEstimationToolView: React.FC<TimeEstimationToolViewProps> = ({
 };
 
 TimeEstimationToolView.displayName = "TimeEstimationToolView";
-
-export default TimeEstimationToolView;

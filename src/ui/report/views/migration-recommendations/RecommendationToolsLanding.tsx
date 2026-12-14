@@ -17,11 +17,11 @@ import React from "react";
 
 import type { RecommendationToolCard, RecommendationToolId } from "./types";
 
-export const toolCardStyle = css`
+const toolCardStyle = css`
   height: 100%;
 `;
 
-export const disabledToolCardStyle = css`
+const disabledToolCardStyle = css`
   height: 100%;
   background-color: var(
     --pf-t--global--background--color--secondary--default
@@ -97,5 +97,3 @@ export const RecommendationToolsLanding: React.FC<
 );
 
 RecommendationToolsLanding.displayName = "RecommendationToolsLanding";
-
-export default RecommendationToolsLanding;

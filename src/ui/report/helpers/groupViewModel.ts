@@ -11,7 +11,7 @@ const EMPTY_SUBSET_ID_TOKEN = "__empty__";
  * id "all", which can collide with a real VM group id from discovery (e.g.
  * "Empty Group"), hiding that option in the dropdown.
  */
-export const toGroupOptionId = (subsetId: string): string => {
+const toGroupOptionId = (subsetId: string): string => {
   if (subsetId === ALL_VMS_GROUP_ID || subsetId === "") {
     return `${SUBSET_GROUP_OPTION_PREFIX}${
       subsetId === "" ? EMPTY_SUBSET_ID_TOKEN : subsetId

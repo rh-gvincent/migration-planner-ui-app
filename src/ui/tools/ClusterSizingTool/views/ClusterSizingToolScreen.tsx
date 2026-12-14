@@ -180,5 +180,3 @@ export const ClusterSizingToolScreen: React.FC = () => {
 };
 
 ClusterSizingToolScreen.displayName = "ClusterSizingToolScreen";
-
-export default ClusterSizingToolScreen;

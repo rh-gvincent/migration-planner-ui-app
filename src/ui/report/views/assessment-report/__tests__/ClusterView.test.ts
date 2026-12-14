@@ -7,7 +7,10 @@ import type {
 } from "@openshift-migration-advisor/planner-sdk";
 import { describe, expect, it } from "vitest";
 
-import { ALL_CLUSTERS_ID, buildClusterViewModel } from "../ClusterView";
+import {
+  ALL_CLUSTERS_ID,
+  buildClusterViewModel,
+} from "../../../helpers/clusterViewModel";
 
 const emptyBreakdown: VMResourceBreakdown = {
   total: 0,

@@ -112,5 +112,3 @@ export const RecommendationTemplate: React.FC<RecommendationTemplateProps> = ({
 };
 
 RecommendationTemplate.displayName = "RecommendationTemplate";
-
-export default RecommendationTemplate;

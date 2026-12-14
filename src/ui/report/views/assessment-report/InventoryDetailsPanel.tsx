@@ -74,5 +74,3 @@ export const InventoryDetailsPanel: React.FC<Props> = ({
 };
 
 InventoryDetailsPanel.displayName = "InventoryDetailsPanel";
-
-export default InventoryDetailsPanel;

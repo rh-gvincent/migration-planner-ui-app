@@ -11,14 +11,14 @@ import React from "react";
 import { routes } from "../../../routing/Routes";
 import { AppPage } from "../../core/components/AppPage";
 import { EnvironmentPageProvider } from "../../environment/view-models/EnvironmentPageContext";
-import { DiscoveryApplianceModal } from "../../environment/views/environment-modals";
+import { DiscoveryApplianceModal } from "../../environment/views/environment-modals/DiscoveryApplianceModal";
 import { HOME_TAB_LABELS } from "../../home/constants";
-import HomeScreenSubtitle from "../../home/views/HomeScreenSubtitle";
+import { HomeScreenSubtitle } from "../../home/views/HomeScreenSubtitle";
 import { useAssessmentEmptyPageViewModel } from "../view-models/useAssessmentEmptyPageViewModel";
 import { useCreateRVToolsAssessmentViewModel } from "../view-models/useCreateRvtoolsAssessmentViewModel";
 import { DiscoveryApplianceCard } from "./assessment-empty/DiscoveryApplianceCard";
 import { RvtoolsCard } from "./assessment-empty/RvtoolsCard";
-import CreateRvtoolsAssessmentModal from "./create-rvtools/CreateRvtoolsAssessmentModal";
+import { CreateRvtoolsAssessmentModal } from "./create-rvtools/CreateRvtoolsAssessmentModal";
 
 const AssessmentEmptyPageContent: React.FC = () => {
   const vm = useAssessmentEmptyPageViewModel();

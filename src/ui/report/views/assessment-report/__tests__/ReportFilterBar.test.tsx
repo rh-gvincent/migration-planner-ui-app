@@ -4,8 +4,11 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeInventoryV2 } from "../../../../../test-utils/assessmentApiFixtures";
+import {
+  ALL_CLUSTERS_ID,
+  buildClusterViewModel,
+} from "../../../helpers/clusterViewModel";
 import { buildGroupViewModel } from "../../../helpers/groupViewModel";
-import { ALL_CLUSTERS_ID, buildClusterViewModel } from "../ClusterView";
 import { ReportFilterBar } from "../ReportFilterBar";
 
 afterEach(() => cleanup());

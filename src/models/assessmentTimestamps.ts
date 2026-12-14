@@ -1,7 +1,6 @@
 import type {
   AssessmentV2,
   AssessmentV2Summary,
-  InventoryV2,
 } from "@openshift-migration-advisor/planner-sdk";
 
 const timestampToMs = (value: unknown): number | undefined => {
@@ -10,14 +9,6 @@ const timestampToMs = (value: unknown): number | undefined => {
   }
   const ms = new Date(value as string | number | Date).getTime();
   return Number.isNaN(ms) ? undefined : ms;
-};
-
-/** Normalized source collection time for inventory payloads (list stubs may omit it). */
-export const getInventoryCollectionTime = (
-  inventory: InventoryV2 | undefined,
-): Date | undefined => {
-  const ms = timestampToMs(inventory?.collectionTime);
-  return ms === undefined ? undefined : new Date(ms);
 };
 
 const collectionTimeFromAssessment = (

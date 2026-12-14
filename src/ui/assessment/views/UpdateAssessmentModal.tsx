@@ -12,14 +12,14 @@ import {
 } from "@patternfly/react-core";
 import React, { useState } from "react";
 
-interface UpdateAssessmentProps {
+interface UpdateAssessmentModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (name: string, file?: File) => void;
   name: string;
 }
 
-export const UpdateAssessment: React.FC<UpdateAssessmentProps> = ({
+export const UpdateAssessmentModal: React.FC<UpdateAssessmentModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
@@ -99,6 +99,4 @@ export const UpdateAssessment: React.FC<UpdateAssessmentProps> = ({
   );
 };
 
-UpdateAssessment.displayName = "UpdateAssessment";
-
-export default UpdateAssessment;
+UpdateAssessmentModal.displayName = "UpdateAssessmentModal";

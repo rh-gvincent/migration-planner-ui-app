@@ -35,11 +35,9 @@ import {
   getSourceImportedMs,
 } from "../../../models/sourceTimestamps";
 import { routes } from "../../../routing/Routes";
-import {
-  AttributeValueFilter,
-  type AttributeValueFilterAttribute,
-  attributeValueFilterToolbarStyle,
-} from "../../core/components/attribute-value-filter";
+import { AttributeValueFilter } from "../../core/components/attribute-value-filter/AttributeValueFilter";
+import { attributeValueFilterToolbarStyle } from "../../core/components/attribute-value-filter/styles";
+import type { AttributeValueFilterAttribute } from "../../core/components/attribute-value-filter/types";
 import { ConfirmationModal } from "../../core/components/ConfirmationModal";
 import { OVASetUpInstructionsModal } from "../../core/components/OVASetUpInstructionsModal";
 import {

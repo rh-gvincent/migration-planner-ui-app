@@ -200,5 +200,3 @@ export const TimeEstimationForm: React.FC<TimeEstimationFormProps> = ({
 };
 
 TimeEstimationForm.displayName = "TimeEstimationForm";
-
-export default TimeEstimationForm;

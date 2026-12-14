@@ -212,5 +212,3 @@ export const MultipleFilesInputFormGroup = <TFieldValues extends FieldValues>({
     </FormGroup>
   );
 };
-
-export default MultipleFilesInputFormGroup;

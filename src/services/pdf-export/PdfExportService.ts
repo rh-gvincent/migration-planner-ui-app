@@ -44,7 +44,7 @@ const TOC_ITEMS = [
  * Export blocks in dashboard order. Optional blocks (1 / 1a / 1b / 4a) are
  * skipped when missing so older layouts still paginate.
  */
-export const PDF_EXPORT_BLOCK_ORDER = [
+const PDF_EXPORT_BLOCK_ORDER = [
   "2",
   "3",
   "4",
@@ -70,7 +70,7 @@ export interface PdfExportSegment {
  * Build one PDF page per captured export block. The last segment extends to
  * the canvas bottom so trailing content is never clipped.
  */
-export const buildPdfExportSegments = (
+const buildPdfExportSegments = (
   blocksById: Partial<Record<string, PdfBlockBounds>>,
   imgHeight: number,
   padding: number,
@@ -100,7 +100,7 @@ export const buildPdfExportSegments = (
  * Split a capture segment across A4 pages so tall blocks stay readable
  * instead of being scaled to one page.
  */
-export const splitSegmentForPageHeight = (
+const splitSegmentForPageHeight = (
   segment: PdfExportSegment,
   imgHeight: number,
   pageHeightPx: number,

@@ -1,7 +1,6 @@
 import type {
   ClusterMode,
   EstimationFormValues,
-  HAReplicaCount,
   MemoryOvercommitRatio,
   OvercommitRatio,
   SizingFormValues,
@@ -167,35 +166,6 @@ export const MEMORY_OVERCOMMIT_OPTIONS: {
 ];
 
 /**
- * High availability configuration options
- */
-export const HA_OPTIONS: {
-  value: HAReplicaCount;
-  label: string;
-  description: string;
-  helpText: string;
-}[] = [
-  {
-    value: 1,
-    label: "Development",
-    description: "Low cost; no protection against crashes.",
-    helpText: "Single replica - suitable for development and testing only.",
-  },
-  {
-    value: 2,
-    label: "Production",
-    description: "Reliable; stays online if one node fails.",
-    helpText: "Two replicas provide basic high availability.",
-  },
-  {
-    value: 3,
-    label: "Critical",
-    description: "Maximum uptime; safe during updates and failures.",
-    helpText: "Three replicas ensure availability during maintenance windows.",
-  },
-];
-
-/**
  * Cluster mode options
  */
 export const CLUSTER_MODE_OPTIONS: {
@@ -207,22 +177,6 @@ export const CLUSTER_MODE_OPTIONS: {
   { value: "single-node", label: "Single node (SNO)" },
   { value: "hosted-control-plane", label: "Hosted control plane (HCP)" },
 ];
-
-/**
- * Control plane scheduling options
- */
-export const CONTROL_PLANE_OPTIONS = {
-  yes: {
-    label: "Yes",
-    description:
-      "Lower cost. Uses spare capacity on management nodes for your VMs.",
-  },
-  no: {
-    label: "No",
-    description:
-      "Higher stability. Keeps cluster management isolated from your app workloads.",
-  },
-};
 
 /**
  * Default workload totals for the standalone cluster sizing tool
@@ -269,22 +223,6 @@ export const ESTIMATION_SLIDER_LIMITS = {
 } as const;
 
 /**
- * Validation constraints for custom worker node configuration
- */
-export const WORKER_NODE_CONSTRAINTS = {
-  cpu: {
-    min: 2,
-    max: 384,
-    step: 2,
-  },
-  memory: {
-    min: 4,
-    max: 4096,
-    step: 4,
-  },
-};
-
-/**
  * Form field labels and help text
  */
 /** Complexity tier colors keyed by score (0 = Unknown, 1 = Easiest, …, 4 = Hardest). */
@@ -303,27 +241,4 @@ export const COMPLEXITY_LABELS: Record<number, string> = {
   2: "Easy",
   3: "Moderate",
   4: "Hardest",
-};
-
-export const FORM_LABELS = {
-  workerNodeSize: {
-    label: "Worker Node Size",
-    description:
-      "Choose the CPU and memory for each node. Small nodes spread out risk, so a single failure affects fewer VMs. Large nodes are more efficient and reduce the total number of servers you need to manage.",
-  },
-  highAvailability: {
-    label: "High Availability Configuration",
-    description:
-      "Choose how many copies of your services to run. Multiple replicas ensure your applications stay online even if a node fails or needs maintenance.",
-  },
-  overcommit: {
-    label: "Resource Sharing",
-    description:
-      "Save money by letting VMs share physical hardware. High sharing reduces costs but can slow things down if all VMs peak at once.",
-  },
-  controlPlane: {
-    label: "Share Management Nodes",
-    description:
-      "Allow your VMs to run on the same nodes that manage the cluster. This reduces the total number of servers you need.",
-  },
 };

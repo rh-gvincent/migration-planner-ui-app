@@ -271,5 +271,3 @@ export const SizingResult: React.FC<SizingResultProps> = ({
 };
 
 SizingResult.displayName = "SizingResult";
-
-export default SizingResult;

@@ -41,5 +41,3 @@ export const RecommendationToolActions: React.FC<
 );
 
 RecommendationToolActions.displayName = "RecommendationToolActions";
-
-export default RecommendationToolActions;

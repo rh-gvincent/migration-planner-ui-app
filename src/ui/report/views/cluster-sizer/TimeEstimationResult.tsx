@@ -318,5 +318,3 @@ export const TimeEstimationResult: React.FC<TimeEstimationResultProps> = ({
 };
 
 TimeEstimationResult.displayName = "TimeEstimationResult";
-
-export default TimeEstimationResult;

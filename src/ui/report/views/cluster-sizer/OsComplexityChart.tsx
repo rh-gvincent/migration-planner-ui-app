@@ -147,5 +147,3 @@ export const OsComplexityChart: React.FC<OsComplexityChartProps> = React.memo(
 );
 
 OsComplexityChart.displayName = "OsComplexityChart";
-
-export default OsComplexityChart;

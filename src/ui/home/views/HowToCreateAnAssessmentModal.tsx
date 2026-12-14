@@ -10,7 +10,7 @@ import {
 import React, { useState } from "react";
 
 import { type Step, StepList } from "../../core/components/Step";
-import OvaSetupInstructionsPopover from "./OvaSetupInstructionsPopover";
+import { OvaSetupInstructionsPopover } from "./OvaSetupInstructionsPopover";
 
 const discoverySteps: Step[] = [
   {
@@ -130,5 +130,3 @@ export const HowToCreateAnAssessmentModal: React.FC<
 };
 
 HowToCreateAnAssessmentModal.displayName = "HowToCreateAnAssessmentModal";
-
-export default HowToCreateAnAssessmentModal;

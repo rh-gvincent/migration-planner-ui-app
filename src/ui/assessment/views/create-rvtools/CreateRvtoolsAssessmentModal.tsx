@@ -223,5 +223,3 @@ export const CreateRvtoolsAssessmentModal: React.FC<
 };
 
 CreateRvtoolsAssessmentModal.displayName = "CreateRvtoolsAssessmentModal";
-
-export default CreateRvtoolsAssessmentModal;

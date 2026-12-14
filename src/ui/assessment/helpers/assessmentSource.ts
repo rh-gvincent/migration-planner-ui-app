@@ -13,21 +13,6 @@ export type AssessmentSourceFilterKey =
   | typeof ASSESSMENT_SOURCE_FILTER_UPLOADED_FILE
   | typeof ASSESSMENT_SOURCE_FILTER_CONNECTED_APPLIANCE;
 
-/** Checkbox filter options for the assessments Source column. */
-export const ASSESSMENT_SOURCE_FILTER_OPTIONS: {
-  key: AssessmentSourceFilterKey;
-  label: string;
-}[] = [
-  {
-    key: ASSESSMENT_SOURCE_FILTER_UPLOADED_FILE,
-    label: ASSESSMENT_SOURCE_UPLOADED_FILE,
-  },
-  {
-    key: ASSESSMENT_SOURCE_FILTER_CONNECTED_APPLIANCE,
-    label: ASSESSMENT_SOURCE_CONNECTED_APPLIANCE,
-  },
-];
-
 /**
  * User-visible Source column label for an assessment.
  *

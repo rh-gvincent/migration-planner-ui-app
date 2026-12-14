@@ -6,7 +6,7 @@ import { AppPage } from "../../core/components/AppPage";
 import { PartnerTab } from "../components/PartnerTab";
 import { HOME_TAB_LABELS } from "../constants";
 import { useHomeScreenViewModel } from "../view-models/useHomeScreenViewModel";
-import HomeScreenSubtitle from "./HomeScreenSubtitle";
+import { HomeScreenSubtitle } from "./HomeScreenSubtitle";
 
 export const HomeScreen: React.FC = () => {
   const vm = useHomeScreenViewModel();

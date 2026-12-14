@@ -39,7 +39,7 @@ export type ClusterViewModel = {
 /**
  * Domain-layer comparator: sorts cluster keys by VM count (descending), then by name (ascending).
  */
-export const compareClustersByVmCount = (
+const compareClustersByVmCount = (
   a: string,
   b: string,
   clusters?: { [key: string]: InventoryData },

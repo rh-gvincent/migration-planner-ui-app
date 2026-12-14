@@ -7,9 +7,6 @@ export const AGENT_LABEL_UPDATE_AVAILABLE = "Update available";
 export const AGENT_LABEL_OUTDATED = "Outdated";
 export const AGENT_LABEL_UP_TO_DATE = "Up to date";
 
-/** @deprecated Use {@link AGENT_LABEL_IMAGE_DOWNLOADED}. */
-export const AGENT_LABEL_OVA_DOWNLOADED = AGENT_LABEL_IMAGE_DOWNLOADED;
-
 export type AgentVersionCellStatus =
   | "download-pending"
   | "image-downloaded"
@@ -32,7 +29,7 @@ const requiresNewApplianceFromWarning = (warning: string): boolean =>
   warning.includes("Deploy a new OVA");
 
 /** Resolves in-place update support from API or warning copy when the field is absent. */
-export const resolveInPlaceUpdateSupported = (
+const resolveInPlaceUpdateSupported = (
   applianceUpdateSupported: boolean | null | undefined,
   agentVersionWarning: string | null | undefined,
 ): boolean | null => {
@@ -114,7 +111,7 @@ export const getAgentVersionDisplayLabel = (
   }
 };
 
-export const isDisconnectedDiscoveryAppliance = (
+const isDisconnectedDiscoveryAppliance = (
   input: Pick<AgentVersionStatusInput, "displayStatus" | "isUploadedManually">,
 ): boolean =>
   input.displayStatus === "not-connected" && !input.isUploadedManually;

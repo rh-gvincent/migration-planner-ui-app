@@ -12,11 +12,11 @@ import { LoadingSpinner } from "../../core/components/LoadingSpinner";
 import { safeExternalUrl } from "../../core/utils/urlValidation";
 import { useEnvironmentPage } from "../view-models/EnvironmentPageContext";
 import type { EnvironmentPageViewModel } from "../view-models/useEnvironmentPageViewModel";
+import { CreateDiscoveryAssessmentModal } from "./environment-modals/CreateDiscoveryAssessmentModal";
 import {
-  CreateDiscoveryAssessmentModal,
   DiscoveryApplianceModal,
   type DiscoveryApplianceModalInitialState,
-} from "./environment-modals";
+} from "./environment-modals/DiscoveryApplianceModal";
 import { SourcesTable } from "./SourcesTable";
 
 type EnvironmentContentProps = {

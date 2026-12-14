@@ -32,7 +32,7 @@ import { themePopoverFlyoutProps } from "../../../../lib/patternfly/flyoutAppend
 const TECH_PREVIEW_LINK =
   "https://access.redhat.com/support/offerings/techpreview";
 
-const ExampleStorageOffloadTab: React.FC = () => (
+export const ExampleStorageOffloadTab: React.FC = () => (
   <Stack hasGutter>
     <StackItem>
       <Flex
@@ -167,5 +167,3 @@ const ExampleStorageOffloadTab: React.FC = () => (
 );
 
 ExampleStorageOffloadTab.displayName = "ExampleStorageOffloadTab";
-
-export { ExampleStorageOffloadTab };

@@ -9,7 +9,7 @@ import { css, cx } from "@emotion/css";
 export const getFlyoutAppendTo = (): HTMLElement => document.body;
 
 /** Shared typography for portaled popover and tooltip content. */
-export const flyoutTypographyClassName = css`
+const flyoutTypographyClassName = css`
   .pf-v6-c-popover__content,
   .pf-v6-c-popover__title-text,
   .pf-v6-c-tooltip__content {
@@ -23,7 +23,7 @@ export const flyoutTypographyClassName = css`
 `;
 
 /** Popover color tokens that respect the active PatternFly theme. */
-export const themeAwarePopoverClassName = css`
+const themeAwarePopoverClassName = css`
   --pf-v6-c-popover__content--BackgroundColor: var(
     --pf-t--global--background--color--floating--default
   );
@@ -37,7 +37,7 @@ export const themeAwarePopoverClassName = css`
 `;
 
 /** Tooltip color tokens that respect the active PatternFly theme. */
-export const themeAwareTooltipClassName = css`
+const themeAwareTooltipClassName = css`
   --pf-v6-c-tooltip__content--BackgroundColor: var(
     --pf-t--global--background--color--floating--default
   );
@@ -57,7 +57,7 @@ export const themePopoverFlyoutClassName = cx(
 );
 
 /** Typography + theme tokens for tooltips. */
-export const themeTooltipFlyoutClassName = cx(
+const themeTooltipFlyoutClassName = cx(
   flyoutTypographyClassName,
   themeAwareTooltipClassName,
 );

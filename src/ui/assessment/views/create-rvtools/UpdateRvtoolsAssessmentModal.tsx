@@ -144,5 +144,3 @@ export const UpdateRvtoolsAssessmentModal: React.FC<
 };
 
 UpdateRvtoolsAssessmentModal.displayName = "UpdateRvtoolsAssessmentModal";
-
-export default UpdateRvtoolsAssessmentModal;

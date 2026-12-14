@@ -4,7 +4,7 @@ import type {
   RecommendationToolId,
 } from "./types";
 
-export const RECOMMENDATION_TOOL_CARDS: RecommendationToolCard[] = [
+const RECOMMENDATION_TOOL_CARDS: RecommendationToolCard[] = [
   {
     id: "architecture",
     title: "OpenShift cluster architecture",

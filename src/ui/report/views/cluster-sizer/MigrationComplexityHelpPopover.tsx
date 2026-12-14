@@ -79,5 +79,3 @@ export const MigrationComplexityHelpPopover: React.FC = () => (
 );
 
 MigrationComplexityHelpPopover.displayName = "MigrationComplexityHelpPopover";
-
-export default MigrationComplexityHelpPopover;

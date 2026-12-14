@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-export const getAttributeToggle = (label: string): HTMLElement => {
+const getAttributeToggle = (label: string): HTMLElement => {
   const toggles = screen.getAllByRole("button", { name: label });
   const menuToggle = toggles.find((button) =>
     button.classList.contains("pf-v6-c-menu-toggle"),
@@ -12,7 +12,7 @@ export const getAttributeToggle = (label: string): HTMLElement => {
   return menuToggle;
 };
 
-export const openAttributeSelector = async (
+const openAttributeSelector = async (
   user: ReturnType<typeof userEvent.setup>,
   currentAttributeLabel = "Name",
 ): Promise<void> => {

@@ -20,5 +20,3 @@ export const OvaSetupInstructionsPopover: React.FC = () => (
 );
 
 OvaSetupInstructionsPopover.displayName = "OvaSetupInstructionsPopover";
-
-export default OvaSetupInstructionsPopover;

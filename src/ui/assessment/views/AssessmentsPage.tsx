@@ -18,14 +18,12 @@ import {
 import { RhUiColumnsIcon } from "@patternfly/react-icons";
 import React, { useMemo, useState } from "react";
 
-import {
-  AttributeValueFilter,
-  type AttributeValueFilterAttribute,
-  attributeValueFilterToolbarStyle,
-} from "../../core/components/attribute-value-filter";
+import { AttributeValueFilter } from "../../core/components/attribute-value-filter/AttributeValueFilter";
+import { attributeValueFilterToolbarStyle } from "../../core/components/attribute-value-filter/styles";
+import type { AttributeValueFilterAttribute } from "../../core/components/attribute-value-filter/types";
 import { ConfirmationModal } from "../../core/components/ConfirmationModal";
 import CreateAssessmentDropdown from "../../core/components/CreateAssessmentDropdown";
-import { CreateDiscoveryAssessmentModal } from "../../environment/views/environment-modals";
+import { CreateDiscoveryAssessmentModal } from "../../environment/views/environment-modals/CreateDiscoveryAssessmentModal";
 import { formatAssessmentOwner } from "../helpers/assessmentOwner";
 import { useAssessmentPageViewModel } from "../view-models/useAssessmentPageViewModel";
 import { useCreateRVToolsAssessmentViewModel } from "../view-models/useCreateRvtoolsAssessmentViewModel";
@@ -38,8 +36,8 @@ import {
   Columns,
   type SortableColumn,
 } from "./AssessmentsTable";
-import CreateRvtoolsAssessmentModal from "./create-rvtools/CreateRvtoolsAssessmentModal";
-import UpdateAssessment from "./UpdateAssessment";
+import { CreateRvtoolsAssessmentModal } from "./create-rvtools/CreateRvtoolsAssessmentModal";
+import { UpdateAssessmentModal } from "./UpdateAssessmentModal";
 
 type AssessmentsPageProps = {
   assessments: AssessmentV2Summary[];
@@ -367,7 +365,7 @@ export const AssessmentsPage: React.FC<AssessmentsPageProps> = ({
         />
       )}
 
-      <UpdateAssessment
+      <UpdateAssessmentModal
         isOpen={isUpdateModalOpen}
         onClose={handleCloseUpdateModal}
         onSubmit={(name) => {

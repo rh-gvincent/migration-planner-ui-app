@@ -13,7 +13,7 @@ import {
   type RecommendationPhase,
   RecommendationTemplate,
 } from "./RecommendationTemplate";
-import RecommendationToolActions from "./RecommendationToolActions";
+import { RecommendationToolActions } from "./RecommendationToolActions";
 import { SizingInputForm } from "./SizingInputForm";
 import { SizingResult } from "./SizingResult";
 import type { ClusterRequirementsResponse, SizingFormValues } from "./types";
@@ -145,5 +145,3 @@ export const ArchitectureToolView: React.FC<ArchitectureToolViewProps> = ({
 };
 
 ArchitectureToolView.displayName = "ArchitectureToolView";
-
-export default ArchitectureToolView;

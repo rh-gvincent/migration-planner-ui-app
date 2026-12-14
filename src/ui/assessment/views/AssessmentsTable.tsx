@@ -133,7 +133,7 @@ export const COLUMN_MANAGEMENT_METADATA: Record<
 };
 
 export type SortableColumn = Exclude<ColumnKey, "SharingStatus" | "Actions">;
-export const SORTABLE_COLUMNS: SortableColumn[] = [
+const SORTABLE_COLUMNS: SortableColumn[] = [
   "Name",
   "Source",
   "Owner",

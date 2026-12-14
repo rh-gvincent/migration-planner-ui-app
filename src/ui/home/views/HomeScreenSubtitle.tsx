@@ -2,7 +2,7 @@ import { Button, Content, ContentVariants } from "@patternfly/react-core";
 import { RhUiQuestionMarkCircleIcon } from "@patternfly/react-icons";
 import React, { useState } from "react";
 
-import HowToCreateAnAssessmentModal from "./HowToCreateAnAssessmentModal";
+import { HowToCreateAnAssessmentModal } from "./HowToCreateAnAssessmentModal";
 
 export const HomeScreenSubtitle: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,5 +30,3 @@ export const HomeScreenSubtitle: React.FC = () => {
 };
 
 HomeScreenSubtitle.displayName = "HomeScreenSubtitle";
-
-export default HomeScreenSubtitle;

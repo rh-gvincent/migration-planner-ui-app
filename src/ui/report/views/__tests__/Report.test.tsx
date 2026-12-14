@@ -209,13 +209,13 @@ const mockSource = createSourceModel({
 });
 
 import {
+  ALL_CLUSTERS_ID,
+  buildClusterViewModel,
+} from "../../helpers/clusterViewModel";
+import {
   ALL_VMS_GROUP_ID,
   buildGroupViewModel,
 } from "../../helpers/groupViewModel";
-import {
-  ALL_CLUSTERS_ID,
-  buildClusterViewModel,
-} from "../assessment-report/ClusterView";
 
 function makeBaseVm(
   overrides: Partial<ReportPageViewModel> = {},

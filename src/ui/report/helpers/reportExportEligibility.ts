@@ -5,7 +5,7 @@ import type {
 } from "@openshift-migration-advisor/planner-sdk";
 
 /** RVTools payloads often omit `hosts` / `totalHosts` but still include `hostPowerStates`. */
-export const countHostsInInfra = (viewInfra?: Infra): number => {
+const countHostsInInfra = (viewInfra?: Infra): number => {
   if (!viewInfra) {
     return 0;
   }

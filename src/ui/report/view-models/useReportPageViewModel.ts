@@ -7,7 +7,10 @@ import type {
   InventoryData,
   VMs,
 } from "@openshift-migration-advisor/planner-sdk";
-import type { PdfTextPage } from "@openshift-migration-advisor/shared-components";
+import {
+  MAX_RVTOOLS_FILES,
+  type PdfTextPage,
+} from "@openshift-migration-advisor/shared-components";
 import {
   useCallback,
   useEffect,
@@ -35,7 +38,6 @@ import {
 } from "../../../models/assessmentTimestamps";
 import type { SourceModel } from "../../../models/SourceModel";
 import { isUploadedFileSourceType } from "../../assessment/helpers/assessmentSource";
-import { MAX_RVTOOLS_FILES } from "../../assessment/rvtools";
 import {
   ALL_CLUSTERS_ID,
   buildClusterViewModel,

@@ -10,7 +10,7 @@ import {
   ALL_CLUSTERS_ID,
   buildClusterViewModel,
   type ClusterViewModel,
-} from "../views/assessment-report/ClusterView";
+} from "../helpers/clusterViewModel";
 import { getExampleInventory } from "../views/example-data/inventoryFixture";
 import type { MockVirtualMachine } from "../views/example-data/ovaVmFixture";
 import { EXAMPLE_OVA_VMS } from "../views/example-data/ovaVmFixture";

@@ -31,7 +31,7 @@ import { Link } from "react-router-dom";
 import { themeTooltipFlyoutProps } from "../../../lib/patternfly/flyoutAppendTo";
 import { routes } from "../../../routing/Routes";
 import { useUpdateRVToolsAssessmentViewModel } from "../../assessment/view-models/useUpdateRvtoolsAssessmentViewModel";
-import UpdateRvtoolsAssessmentModal from "../../assessment/views/create-rvtools/UpdateRvtoolsAssessmentModal";
+import { UpdateRvtoolsAssessmentModal } from "../../assessment/views/create-rvtools/UpdateRvtoolsAssessmentModal";
 import { AppPage } from "../../core/components/AppPage";
 import { HOME_TAB_LABELS } from "../../home/constants";
 import { fromGroupOptionId } from "../helpers/groupViewModel";

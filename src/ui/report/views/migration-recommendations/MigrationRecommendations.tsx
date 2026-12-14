@@ -80,5 +80,3 @@ export const MigrationRecommendations: React.FC<
 };
 
 MigrationRecommendations.displayName = "MigrationRecommendations";
-
-export default MigrationRecommendations;

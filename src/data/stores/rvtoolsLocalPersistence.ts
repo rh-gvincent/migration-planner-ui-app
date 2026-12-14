@@ -51,55 +51,7 @@ export const getRvtoolsPendingUploadBatches = (
   assessmentId: string,
 ): RvtoolsPendingUploadBatch[] => readPendingBatches(assessmentId);
 
-export const removeRvtoolsPendingFailure = (
-  assessmentId: string,
-  batchId: string,
-  fileName: string,
-  fileSize: number,
-): void => {
-  const batches = readPendingBatches(assessmentId);
-  if (batches.length === 0) {
-    return;
-  }
-  const nextBatches = batches
-    .map((batch) => {
-      if (batch.id !== batchId) {
-        return batch;
-      }
-      const failures = batch.failures.filter(
-        (entry) =>
-          !(entry.fileName === fileName && entry.fileSize === fileSize),
-      );
-      return failures.length === 0 ? null : { ...batch, failures };
-    })
-    .filter((batch): batch is RvtoolsPendingUploadBatch => batch !== null);
-
-  if (nextBatches.length === 0) {
-    pendingBatchesByAssessmentId.delete(assessmentId);
-    return;
-  }
-  pendingBatchesByAssessmentId.set(assessmentId, nextBatches);
-};
-
-export const clearRvtoolsPendingUploadBatches = (
-  assessmentId: string,
-): void => {
-  pendingBatchesByAssessmentId.delete(assessmentId);
-};
-
 export const getActiveRvtoolsPendingBatches = (
   assessmentId: string,
 ): RvtoolsPendingUploadBatch[] =>
   readPendingBatches(assessmentId).filter((batch) => batch.failures.length > 0);
-
-/** @deprecated Use getActiveRvtoolsPendingBatches */
-export const getActiveRvtoolsPendingBatch = (
-  assessmentId: string,
-): RvtoolsPendingUploadBatch | null =>
-  getActiveRvtoolsPendingBatches(assessmentId)[0] ?? null;
-
-/** @deprecated Use getRvtoolsPendingUploadBatches */
-export const getRvtoolsPendingUploadBatch = (
-  assessmentId: string,
-): RvtoolsPendingUploadBatch | null =>
-  getActiveRvtoolsPendingBatch(assessmentId);

@@ -61,13 +61,13 @@ export interface StandaloneVMwarePlan {
   unitPriceOverride?: number;
 }
 
-export interface StandaloneRHEditionInput {
+interface StandaloneRHEditionInput {
   name?: RhEdition;
   includeACM?: boolean;
   openshiftDiscount?: number;
 }
 
-export interface UnitPricingOverrides {
+interface UnitPricingOverrides {
   rhOvePerNode?: number;
   rhOkePerNode?: number;
   rhOcpPerNode?: number;
@@ -98,7 +98,7 @@ export interface StandaloneCostEstimateRequest {
 
 // --- Response payload ---
 
-export interface CustomerEnvironment {
+interface CustomerEnvironment {
   totalEsxiHosts: number;
   socketsPerHost: number;
   coresPerSocket: number;

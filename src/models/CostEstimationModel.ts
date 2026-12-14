@@ -85,7 +85,7 @@ export type SavingsVsReference = {
   percentage: number;
 };
 
-export type CustomerEnvironment = {
+type CustomerEnvironment = {
   coresPerSocket: number;
   socketsPerHost: number;
   totalEsxiHosts: number;

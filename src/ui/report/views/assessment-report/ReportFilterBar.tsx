@@ -13,9 +13,11 @@ import {
 } from "@patternfly/react-core";
 import React from "react";
 
-import type { ClusterViewModel } from "../../helpers/clusterViewModel";
+import type {
+  ClusterOption,
+  ClusterViewModel,
+} from "../../helpers/clusterViewModel";
 import type { GroupViewModel } from "../../helpers/groupViewModel";
-import type { ClusterOption } from "./ClusterView";
 
 const filterBarStyle = css`
   align-items: center;

@@ -4,12 +4,7 @@
  * API Endpoint: POST /api/v2/assessments/{id}/cluster-requirements
  * @see PR #819 - ECOPROJECT-3719 | feat: add post endpoint for sizing calculations
  */
-import type {
-  ClusterRequirementsResponse,
-  ClusterSizing,
-  InventoryTotals,
-  SizingResourceConsumption,
-} from "../../types";
+import type { ClusterRequirementsResponse } from "../../types";
 
 /**
  * Default mock response representing a typical medium-sized cluster
@@ -197,64 +192,6 @@ export const mockMinimalClusterResponse: ClusterRequirementsResponse = {
     totalMemory: 10,
   },
 };
-
-/**
- * Factory function to create a custom mock cluster sizing
- */
-export const createMockClusterSizing = (
-  overrides: Partial<ClusterSizing> = {},
-): ClusterSizing => ({
-  totalNodes: overrides.totalNodes ?? 8,
-  workerNodes: overrides.workerNodes ?? 5,
-  controlPlaneNodes: overrides.controlPlaneNodes ?? 3,
-  failoverNodes: overrides.failoverNodes ?? 0,
-  totalCPU: overrides.totalCPU ?? 128,
-  totalMemory: overrides.totalMemory ?? 512,
-});
-
-/**
- * Factory function to create custom mock inventory totals
- */
-export const createMockInventoryTotals = (
-  overrides: Partial<InventoryTotals> = {},
-): InventoryTotals => ({
-  totalVMs: overrides.totalVMs ?? 50,
-  totalCPU: overrides.totalCPU ?? 200,
-  totalMemory: overrides.totalMemory ?? 400,
-});
-
-/**
- * Factory function to create custom mock resource consumption
- */
-export const createMockResourceConsumption = (
-  overrides: Partial<SizingResourceConsumption> = {},
-): SizingResourceConsumption => ({
-  cpu: overrides.cpu ?? 85.5,
-  memory: overrides.memory ?? 72.3,
-  limits: overrides.limits ?? {
-    cpu: 100.0,
-    memory: 90.0,
-  },
-  overCommitRatio: overrides.overCommitRatio ?? {
-    cpu: 4.0,
-    memory: 1.0,
-  },
-});
-
-/**
- * Factory function to create a custom mock response
- */
-export const createMockClusterRequirementsResponse = (
-  overrides: Partial<ClusterRequirementsResponse> = {},
-): ClusterRequirementsResponse => ({
-  clusterSizing: overrides.clusterSizing ?? createMockClusterSizing(),
-  inventoryTotals: overrides.inventoryTotals ?? createMockInventoryTotals(),
-  resourceConsumption:
-    overrides.resourceConsumption ?? createMockResourceConsumption(),
-  optimizedSizing: overrides.optimizedSizing,
-  savings: overrides.savings,
-  optimizationStatus: overrides.optimizationStatus,
-});
 
 /**
  * Mock response with utilization-based optimization (side-by-side comparison)

@@ -521,5 +521,3 @@ export const ComplexityResult: React.FC<ComplexityResultProps> = ({
 };
 
 ComplexityResult.displayName = "ComplexityResult";
-
-export default ComplexityResult;

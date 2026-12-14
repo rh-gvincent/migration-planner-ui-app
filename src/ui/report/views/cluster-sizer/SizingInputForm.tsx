@@ -632,5 +632,3 @@ export const SizingInputForm: React.FC<SizingInputFormProps> = ({
 };
 
 SizingInputForm.displayName = "SizingInputForm";
-
-export default SizingInputForm;

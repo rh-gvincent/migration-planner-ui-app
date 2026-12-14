@@ -1,6 +1,6 @@
 import { RVTOOLS_ALLOWED_EXTENSIONS } from "./constants";
 
-export const getFileExtension = (fileName: string): string =>
+const getFileExtension = (fileName: string): string =>
   fileName.toLowerCase().split(".").pop() ?? "";
 
 export const isAllowedRvtoolsExtension = (fileName: string): boolean =>

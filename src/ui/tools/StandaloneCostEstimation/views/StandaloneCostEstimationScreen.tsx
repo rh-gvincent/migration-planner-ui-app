@@ -25,7 +25,7 @@ import { routes } from "../../../../routing/Routes";
 import { ToolLayout } from "../../../core/components/ToolLayout";
 import { useStandaloneCostEstimationViewModel } from "../view-models/useStandaloneCostEstimationViewModel";
 import StandaloneCostEstimationForm from "./StandaloneCostEstimationForm";
-import StandaloneCostEstimationResult from "./StandaloneCostEstimationResult";
+import { StandaloneCostEstimationResult } from "./StandaloneCostEstimationResult";
 
 const cardStyle = css`
   height: 100%;
@@ -154,5 +154,3 @@ export const StandaloneCostEstimationScreen: React.FC = () => {
 };
 
 StandaloneCostEstimationScreen.displayName = "StandaloneCostEstimationScreen";
-
-export default StandaloneCostEstimationScreen;

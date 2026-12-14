@@ -444,5 +444,3 @@ export const CostEstimationResultSkeleton: React.FC = () => {
 };
 
 CostEstimationResultSkeleton.displayName = "CostEstimationResultSkeleton";
-
-export default CostEstimationResult;
