@@ -6,7 +6,6 @@ import type {
   Infra,
   InventoryData,
   InventoryV2,
-  Source,
   VMResourceBreakdown,
   VMs,
 } from "@openshift-migration-advisor/planner-sdk";
@@ -16,10 +15,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { IdentityView } from "../../../../data/stores/interfaces/IAccountStore";
 import { RvtoolsReportPersistenceStore } from "../../../../data/stores/RvtoolsReportPersistenceStore";
-import {
-  createSourceModel,
-  type SourceModel,
-} from "../../../../models/SourceModel";
+import { type SourceModel } from "../../../../models/SourceModel";
 import type { SnapshotLike } from "../../../../services/html-export/types";
 import {
   makeAssessmentV2,
@@ -234,6 +230,7 @@ const createAssessment = (
       id,
       name,
       sourceType: "source",
+      totalClusters: clusterData ? Object.keys(clusterData).length : 0,
       data: makeInventoryV2({
         id: "vcenter-1",
         data: {
@@ -308,23 +305,6 @@ const assignSnapshots = (
     vcenters: extra.vcenters ?? assessment.vcenters,
   };
 };
-
-const mockSource = createSourceModel({
-  id: "source-1",
-  name: "Test Source",
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  onPremises: false,
-  agent: {
-    id: "agent-1",
-    status: "up-to-date" as unknown as NonNullable<Source["agent"]>["status"],
-    statusInfo: "",
-    credentialUrl: "",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    version: "",
-  },
-});
 
 const createSizingPdfData = (
   clusterId: string,
@@ -427,40 +407,6 @@ describe("useReportPageViewModel", () => {
     rerender();
 
     expect(mockAssessmentsStore.get).toHaveBeenCalledWith("assessment-2");
-  });
-
-  it("resolves source from the assessment's sourceId", () => {
-    const assessment = createAssessment("assessment-1");
-    mockAssessmentsStore.getSnapshot.mockReturnValue([assessment]);
-    mockSourcesStore.getSnapshot.mockReturnValue([mockSource]);
-
-    const { result } = renderHook(() => useReportPageViewModel());
-    expect(result.current.source).toBe(mockSource);
-  });
-
-  it("updates source when sources finish loading after mount", () => {
-    const assessment = createAssessment("assessment-1");
-    mockAssessmentsStore.getSnapshot.mockReturnValue([assessment]);
-    mockSourcesStore.getSnapshot.mockReturnValue([]);
-
-    const { result, rerender } = renderHook(() => useReportPageViewModel());
-    expect(result.current.source).toBeUndefined();
-
-    mockSourcesStore.getSnapshot.mockReturnValue([mockSource]);
-    rerender();
-
-    expect(result.current.source).toBe(mockSource);
-  });
-
-  it("returns undefined source when assessment has no sourceId", () => {
-    const assessment = {
-      ...createAssessment("assessment-1"),
-      sourceId: undefined,
-    };
-    mockAssessmentsStore.getSnapshot.mockReturnValue([assessment]);
-
-    const { result } = renderHook(() => useReportPageViewModel());
-    expect(result.current.source).toBeUndefined();
   });
 
   describe("cluster selection", () => {
@@ -1330,13 +1276,140 @@ describe("useReportPageViewModel", () => {
       mockAssessmentsStore.getSnapshot.mockReturnValue([assessment]);
 
       const { result } = renderHook(() => useReportPageViewModel());
-      expect(result.current.clusterCount).toBe(2);
+      expect(result.current.reportCounts.clusterCount).toBe(2);
     });
 
     it("returns clusterCount 0 when no clusters", () => {
       mockAssessmentsStore.getSnapshot.mockReturnValue([]);
       const { result } = renderHook(() => useReportPageViewModel());
-      expect(result.current.clusterCount).toBe(0);
+      expect(result.current.reportCounts.clusterCount).toBe(0);
+    });
+
+    it("counts VMs and clusters when one vCenter is selected", async () => {
+      const assessment: AssessmentV2 = makeAssessmentV2({
+        id: "assessment-1",
+        sourceType: "rvtools",
+        data: makeInventoryV2({
+          id: "aggregate",
+          data: {
+            infra: createInfra(5, 5),
+            vms: createVMs(30),
+            clusters: {
+              "cluster-1": {
+                infra: createInfra(2, 2),
+                vms: createVMs(18),
+              },
+              "cluster-2": {
+                infra: createInfra(3, 3),
+                vms: createVMs(12),
+              },
+            },
+          } as unknown as InventoryData,
+        }),
+        totalClusters: 2,
+        vcenters: [{ id: "vc-api-1" }, { id: "vc-api-2" }],
+      });
+      mockAssessmentsStore.getSnapshot.mockReturnValue([
+        assessment as unknown as AssessmentV2Summary,
+      ]);
+      mockAssessmentsStore.getVcenter
+        .mockResolvedValueOnce({
+          data: {
+            id: "vc-api-1",
+            data: {
+              infra: createInfra(2, 2),
+              vms: createVMs(18),
+            },
+          },
+          clusters: [{ id: "cluster-1" }],
+        })
+        .mockResolvedValueOnce({
+          data: {
+            id: "vc-api-2",
+            data: {
+              infra: createInfra(3, 3),
+              vms: createVMs(12),
+            },
+          },
+          clusters: [{ id: "cluster-2" }],
+        });
+
+      const { result } = renderHook(() => useReportPageViewModel());
+      expect(result.current).toHaveProperty("filteredReportCounts", {
+        vmCount: 30,
+        vcenterCount: 2,
+        clusterCount: 2,
+      });
+
+      act(() => {
+        result.current.selectVcenterScope("vc-api-1");
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(mockAssessmentsStore.getVcenter).toHaveBeenLastCalledWith(
+        "assessment-1",
+        "vc-api-1",
+      );
+      expect(result.current).toHaveProperty("filteredReportCounts", {
+        vmCount: 18,
+        vcenterCount: 1,
+        clusterCount: 1,
+      });
+
+      act(() => {
+        result.current.selectVcenterScope("vc-api-2");
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(mockAssessmentsStore.getVcenter).toHaveBeenLastCalledWith(
+        "assessment-1",
+        "vc-api-2",
+      );
+      expect(result.current).toHaveProperty("filteredReportCounts", {
+        vmCount: 12,
+        vcenterCount: 1,
+        clusterCount: 1,
+      });
+    });
+
+    it("counts VMs and one cluster when a cluster is selected", () => {
+      const assessment: AssessmentV2 = makeAssessmentV2({
+        id: "assessment-1",
+        data: makeInventoryV2({
+          data: {
+            infra: createInfra(5, 5),
+            vms: createVMs(12),
+            clusters: {
+              "Cluster-A": {
+                infra: createInfra(2, 2),
+                vms: createVMs(5),
+              },
+              "Cluster-B": {
+                infra: createInfra(3, 3),
+                vms: createVMs(7),
+              },
+            },
+          } as unknown as InventoryData,
+        }),
+        totalClusters: 2,
+        vcenters: [{ id: "vc-1" }],
+      });
+      mockAssessmentsStore.getSnapshot.mockReturnValue([
+        assessment as unknown as AssessmentV2Summary,
+      ]);
+
+      const { result } = renderHook(() => useReportPageViewModel());
+      act(() => {
+        result.current.selectCluster("Cluster-A");
+      });
+
+      expect(result.current.filteredReportCounts).toEqual({
+        vmCount: 5,
+        vcenterCount: 1,
+        clusterCount: 1,
+      });
     });
   });
 

@@ -39,6 +39,7 @@ import { useReportPageViewModel } from "../view-models/useReportPageViewModel";
 import { Dashboard } from "./assessment-report/Dashboard";
 import { InventoryDetailsPanel } from "./assessment-report/InventoryDetailsPanel";
 import { ReportFilterBar } from "./assessment-report/ReportFilterBar";
+import { ReportInventorySummary } from "./assessment-report/ReportInventorySummary";
 import { ReportSourceStatus } from "./assessment-report/ReportSourceStatus";
 import { DeployOvaBanner } from "./DeployOvaBanner";
 import { ExportReportButton } from "./ExportReportButton";
@@ -175,15 +176,7 @@ const ReportContent: React.FC = () => {
         caption={
           <Stack>
             <StackItem>
-              <ReportSourceStatus
-                sourceType={vm.assessment.sourceType}
-                displayStatus={vm.source?.displayStatus}
-                isReady={vm.source?.isReady}
-                agent={vm.source?.agent}
-                onPremises={vm.source?.onPremises}
-                hasInventory={vm.source?.inventory !== undefined}
-                updatedAt={vm.source?.updatedAt}
-              />
+              <ReportSourceStatus sourceType={vm.assessment.sourceType} />
             </StackItem>
             <StackItem>
               <p>
@@ -202,13 +195,7 @@ const ReportContent: React.FC = () => {
               </p>
             </StackItem>
             <StackItem>
-              {vm.inventoryScopeSummary ? (
-                <>
-                  Inventory: <strong>{vm.inventoryScopeSummary}</strong>
-                </>
-              ) : (
-                "No vSphere clusters detected"
-              )}
+              <ReportInventorySummary reportCounts={vm.reportCounts} />
             </StackItem>
           </Stack>
         }
@@ -402,7 +389,7 @@ const ReportContent: React.FC = () => {
                         vm.selectVcenterScope(fromGroupOptionId(value));
                       }
                     }}
-                    viewingScopeSummary={vm.viewingScopeSummary}
+                    reportCounts={vm.filteredReportCounts}
                   />
                 </StackItem>
               ) : null}
@@ -469,7 +456,7 @@ const ReportContent: React.FC = () => {
                         vm.selectVcenterScope(fromGroupOptionId(value));
                       }
                     }}
-                    viewingScopeSummary={vm.viewingScopeSummary}
+                    reportCounts={vm.filteredReportCounts}
                   />
                 </StackItem>
               ) : null}

@@ -91,13 +91,6 @@ describe("ExampleReport", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("marks the group filter as coming soon", () => {
-    render(<ExampleReport />);
-
-    expect(screen.getByText(/Viewing group:/)).toBeInTheDocument();
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
-  });
-
   it("renders Migration report and Migration recommendations tabs", () => {
     render(<ExampleReport />);
 
@@ -110,5 +103,7 @@ describe("ExampleReport", () => {
     expect(
       screen.queryByText(/View recommendation for/),
     ).not.toBeInTheDocument();
+
+    expect(screen.getByText(/Viewing group:/)).toBeInTheDocument();
   });
 });

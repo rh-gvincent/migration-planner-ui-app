@@ -37,6 +37,7 @@ export const makeAssessmentV2 = (
   name: "Test Assessment",
   sourceType: "inventory",
   data: makeInventoryV2(),
+  totalClusters: 1,
   vcenters: [{ id: "vc-1" }],
   ...overrides,
 });

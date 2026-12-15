@@ -4,7 +4,6 @@ import type {
   AssessmentV2,
   Host,
   Infra,
-  Source,
   VMResourceBreakdown,
   VMs,
 } from "@openshift-migration-advisor/planner-sdk";
@@ -18,7 +17,6 @@ import {
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createSourceModel } from "../../../../models/SourceModel";
 import { makeAssessmentV2 } from "../../../../test-utils/assessmentApiFixtures";
 import type { ReportPageViewModel } from "../../view-models/useReportPageViewModel";
 import Report from "../Report";
@@ -191,23 +189,6 @@ const createVMs = (total: number): VMs => ({
   distributionByMemoryTier: {},
 });
 
-const mockSource = createSourceModel({
-  id: "source-1",
-  name: "Test Source",
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  onPremises: false,
-  agent: {
-    id: "agent-1",
-    status: "connected" as unknown as NonNullable<Source["agent"]>["status"],
-    statusInfo: "",
-    credentialUrl: "",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    version: "",
-  },
-});
-
 import {
   ALL_VMS_GROUP_ID,
   buildGroupViewModel,
@@ -234,7 +215,6 @@ function makeBaseVm(
   return {
     assessmentId: "assessment-1",
     assessment: undefined,
-    source: mockSource,
     isInitialLoading: false,
     isReportInventoryLoading: false,
     clusterView,
@@ -253,15 +233,22 @@ function makeBaseVm(
     selectVcenterScope: vi.fn(),
     isVcenterSelectOpen: false,
     setVcenterSelectOpen: vi.fn(),
-    inventoryScopeSummary: undefined,
-    viewingScopeSummary: "0 VMs - 1 vCenter - 0 clusters",
     groupView,
     infra,
     vms,
     clusters,
     dataCollectedText: "-",
     importedToConsoleText: "-",
-    clusterCount: 0,
+    reportCounts: {
+      vmCount: 0,
+      vcenterCount: 0,
+      clusterCount: 0,
+    },
+    filteredReportCounts: {
+      vmCount: 0,
+      vcenterCount: 0,
+      clusterCount: 0,
+    },
     reportSummaryVms: vms,
     vcenterId: undefined,
     vcenterVersion: undefined,

@@ -12,11 +12,7 @@ import {
   buildGroupViewModel,
   computeClusterSelectDisabled,
 } from "../helpers/groupViewModel";
-import {
-  buildInventoryScopeCounts,
-  buildViewingScopeCounts,
-  formatReportScopeCounts,
-} from "../helpers/reportScopeSummary";
+import type { ReportScopeCounts } from "../helpers/reportScopeSummary";
 import {
   buildClusterViewModel,
   type ClusterViewModel,
@@ -36,10 +32,8 @@ export interface ExampleReportVM {
   infra: Infra | undefined;
   vms: VMs | undefined;
   clusters: { [key: string]: InventoryData } | undefined;
-  clusterCount: number;
   clusterSelectDisabled: boolean;
-  inventoryScopeSummary?: string;
-  viewingScopeSummary: string;
+  reportCounts: ReportScopeCounts;
   vcenterFilterView: ReturnType<typeof buildGroupViewModel>;
   viewingGroupView: ReturnType<typeof useGroupInventoryFilter>["groupView"];
   vcenterId: string | undefined;
@@ -127,9 +121,6 @@ export function useExampleReportViewModel(): ExampleReportVM {
     [infra, vms, clusters, selectedClusterId],
   );
 
-  const clusterCount = fullInventory.clusters
-    ? Object.keys(fullInventory.clusters).length
-    : 0;
   const vcenterFilterView = useMemo(
     () => buildGroupViewModel({ subsetInventories: [] }),
     [],
@@ -146,29 +137,14 @@ export function useExampleReportViewModel(): ExampleReportVM {
     [selectedClusterId],
   );
 
-  const inventoryScopeSummary = useMemo(() => {
-    const counts = buildInventoryScopeCounts({
-      vmTotal: fullInventory.vcenter?.vms?.total,
-      vcenterCount: 1,
-      clusterCount,
-    });
-    return counts ? formatReportScopeCounts(counts) : undefined;
-  }, [clusterCount, fullInventory.vcenter?.vms?.total]);
-
-  const viewingScopeSummary = useMemo(() => {
-    const vmTotal = clusterView.viewVms?.total ?? 0;
-    const counts = buildViewingScopeCounts({
-      vmTotal,
-      showVcenterFilter: false,
-      selectedVcenterScopeId: ALL_VMS_GROUP_ID,
-      allVmsGroupId: ALL_VMS_GROUP_ID,
-      totalVcenterCount: 1,
-      selectedClusterId,
-      allClustersId: ALL_CLUSTERS_ID,
-      clustersInScope: clusters,
-    });
-    return formatReportScopeCounts(counts);
-  }, [clusterView.viewVms?.total, clusters, selectedClusterId]);
+  const clusterCount = fullInventory.clusters
+    ? Object.keys(fullInventory.clusters).length
+    : 0;
+  const reportCounts = {
+    vmCount: fullInventory.vcenter?.vms?.total ?? 0,
+    vcenterCount: 1,
+    clusterCount,
+  };
 
   const handleClusterSelect = (
     _event: React.MouseEvent<Element, MouseEvent> | undefined,
@@ -194,10 +170,8 @@ export function useExampleReportViewModel(): ExampleReportVM {
     infra,
     vms,
     clusters,
-    clusterCount,
     clusterSelectDisabled,
-    inventoryScopeSummary,
-    viewingScopeSummary,
+    reportCounts,
     vcenterFilterView,
     viewingGroupView: groupView,
     vcenterId,

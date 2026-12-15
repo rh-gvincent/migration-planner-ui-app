@@ -56,24 +56,23 @@ const defaultProps = {
   isVcenterSelectOpen: false,
   onVcenterSelectOpenChange: vi.fn(),
   onVcenterSelect: vi.fn(),
+  reportCounts: {
+    vmCount: 15,
+    vcenterCount: 2,
+    clusterCount: 2,
+  },
 };
 
 describe("ReportFilterBar", () => {
   it("shows viewing group, vCenter, and cluster filters with scope summary", () => {
-    render(
-      <ReportFilterBar
-        {...defaultProps}
-        viewingScopeSummary="64 VMs - 1 vCenter - 2 clusters"
-      />,
-    );
+    render(<ReportFilterBar {...defaultProps} />);
 
     expect(screen.getByText(/Viewing group:/)).toBeInTheDocument();
     expect(screen.getByText("All vCenters")).toBeInTheDocument();
     expect(screen.getByText("All vSphere clusters")).toBeInTheDocument();
     expect(
-      screen.getByText("64 VMs - 1 vCenter - 2 clusters"),
+      screen.getByText("2 vCenters - 2 clusters - 15 VMs"),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
   });
 
   it("renders viewing group before vCenter before cluster", () => {
@@ -92,12 +91,5 @@ describe("ReportFilterBar", () => {
     expect(groupIndex).toBeGreaterThanOrEqual(0);
     expect(vCenterIndex).toBeGreaterThan(groupIndex);
     expect(clusterIndex).toBeGreaterThan(vCenterIndex);
-  });
-
-  it("shows a coming soon badge next to the viewing group filter when requested", () => {
-    render(<ReportFilterBar {...defaultProps} viewingGroupFilterComingSoon />);
-
-    expect(screen.getByText(/Viewing group:/)).toBeInTheDocument();
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
   });
 });

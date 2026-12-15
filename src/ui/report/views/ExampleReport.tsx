@@ -17,6 +17,7 @@ import { HOME_TAB_LABELS } from "../../home/constants";
 import { useExampleReportViewModel } from "../view-models/useExampleReportViewModel";
 import { Dashboard } from "./assessment-report/Dashboard";
 import { ReportFilterBar } from "./assessment-report/ReportFilterBar";
+import { ReportInventorySummary } from "./assessment-report/ReportInventorySummary";
 import { ReportSourceStatus } from "./assessment-report/ReportSourceStatus";
 import { EXAMPLE_FORM_VALUES } from "./example-data/clusterSizingFixture";
 import { MigrationRecommendations } from "./migration-recommendations/MigrationRecommendations";
@@ -44,20 +45,18 @@ const ExampleReport: React.FC = () => {
       ]}
       title="RVTools example report"
       caption={
-        <Stack hasGutter>
+        <Stack>
           <StackItem>
             <ReportSourceStatus sourceType="rvtools" />
           </StackItem>
           <StackItem>
-            This is an example report showcasing the migration advisor dashboard
-            for RVTools file upload.
+            <p>
+              Presenting the information we were able to fetch from the
+              discovery process
+            </p>
           </StackItem>
           <StackItem>
-            {vm.inventoryScopeSummary ? (
-              <>Inventory: {vm.inventoryScopeSummary}</>
-            ) : (
-              "No clusters detected"
-            )}
+            <ReportInventorySummary reportCounts={vm.reportCounts} />
           </StackItem>
         </Stack>
       }
@@ -104,8 +103,6 @@ const ExampleReport: React.FC = () => {
                 onViewingGroupSelectOpenChange={vm.setIsGroupSelectOpen}
                 onViewingGroupSelect={vm.handleGroupSelect}
                 vcenterView={vm.vcenterFilterView}
-                viewingGroupFilterComingSoon
-                viewingScopeSummary={vm.viewingScopeSummary}
               />
             </StackItem>
             <StackItem>

@@ -1,6 +1,7 @@
 import { css } from "@emotion/css";
 import {
-  Label,
+  Content,
+  ContentVariants,
   MenuToggle,
   type MenuToggleElement,
   Select,
@@ -15,14 +16,14 @@ import React from "react";
 
 import type { ClusterViewModel } from "../../helpers/clusterViewModel";
 import type { GroupViewModel } from "../../helpers/groupViewModel";
+import {
+  formatReportScopeCounts,
+  type ReportScopeCounts,
+} from "../../helpers/reportScopeSummary";
 import type { ClusterOption } from "./ClusterView";
 
 const filterBarStyle = css`
   align-items: center;
-`;
-
-const scopeSummaryStyle = css`
-  font-size: var(--pf-t--global--font--size--sm);
 `;
 
 export interface ReportFilterBarProps {
@@ -48,9 +49,7 @@ export interface ReportFilterBarProps {
     event: React.MouseEvent<Element, MouseEvent> | undefined,
     value: string | number | undefined,
   ) => void;
-  /** Preview badge when the viewing-group filter is not yet wired for live RVTools data. */
-  viewingGroupFilterComingSoon?: boolean;
-  viewingScopeSummary?: string;
+  reportCounts?: ReportScopeCounts;
 }
 
 export const ReportFilterBar: React.FC<ReportFilterBarProps> = ({
@@ -67,8 +66,7 @@ export const ReportFilterBar: React.FC<ReportFilterBarProps> = ({
   isVcenterSelectOpen = false,
   onVcenterSelectOpenChange,
   onVcenterSelect,
-  viewingGroupFilterComingSoon = false,
-  viewingScopeSummary,
+  reportCounts,
 }) => {
   const showViewingGroup = viewingGroupView?.showGroupFilter;
   const showVcenter = vcenterView?.showGroupFilter;
@@ -116,13 +114,6 @@ export const ReportFilterBar: React.FC<ReportFilterBarProps> = ({
                   </SelectList>
                 </Select>
               </SplitItem>
-              {viewingGroupFilterComingSoon ? (
-                <SplitItem>
-                  <Label isCompact color="grey">
-                    Coming soon
-                  </Label>
-                </SplitItem>
-              ) : null}
             </>
           ) : null}
           {showVcenter ? (
@@ -199,11 +190,13 @@ export const ReportFilterBar: React.FC<ReportFilterBarProps> = ({
           </SplitItem>
         </Split>
       </StackItem>
-      {viewingScopeSummary ? (
+      {reportCounts && (
         <StackItem>
-          <p className={scopeSummaryStyle}>{viewingScopeSummary}</p>
+          <Content component={ContentVariants.small}>
+            {formatReportScopeCounts(reportCounts)}
+          </Content>
         </StackItem>
-      ) : null}
+      )}
     </Stack>
   );
 };

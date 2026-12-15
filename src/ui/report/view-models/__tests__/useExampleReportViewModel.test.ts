@@ -53,9 +53,6 @@ describe("useExampleReportViewModel", () => {
       targetGroup.inventory.data.vms?.total,
     );
     expect(result.current.clusterView.viewVms?.total).not.toBe(fullVmTotal);
-    expect(result.current.inventoryScopeSummary).toContain(
-      String(fullInventory.vcenter?.vms?.total),
-    );
   });
 
   it("resets cluster selection when group changes", () => {
@@ -82,7 +79,7 @@ describe("useExampleReportViewModel", () => {
     expect(result.current.exampleSizing?.result.inventoryTotals.totalVMs).toBe(
       totalVMs,
     );
-    expect(result.current.inventoryScopeSummary).toContain(String(totalVMs));
+    expect(result.current.reportCounts.vmCount).toBe(totalVMs);
   });
 
   it("uses the selected cluster sizing fixture", () => {

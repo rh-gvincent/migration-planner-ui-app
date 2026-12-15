@@ -29,11 +29,7 @@ import type {
 import type { RvtoolsPendingUploadBatch } from "../../../data/stores/rvtoolsLocalPersistence";
 import { useIsPartner } from "../../../hooks/useIdentity";
 import { formatAssessmentDateTime } from "../../../lib/common/Time";
-import {
-  getAssessmentDataCollectedMs,
-  getAssessmentImportedMs,
-} from "../../../models/assessmentTimestamps";
-import type { SourceModel } from "../../../models/SourceModel";
+import { getAssessmentDataCollectedMs } from "../../../models/assessmentTimestamps";
 import { isUploadedFileSourceType } from "../../assessment/helpers/assessmentSource";
 import { MAX_RVTOOLS_FILES } from "../../assessment/rvtools";
 import {
@@ -57,11 +53,7 @@ import {
   canExportAssessmentReport,
   hasClusterResourcesForExport,
 } from "../helpers/reportExportEligibility";
-import {
-  buildInventoryScopeCounts,
-  buildViewingScopeCounts,
-  formatReportScopeCounts,
-} from "../helpers/reportScopeSummary";
+import type { ReportScopeCounts } from "../helpers/reportScopeSummary";
 import {
   isControlPlaneOnlyClusterMode,
   type SizingFormValues,
@@ -87,10 +79,6 @@ import { useReportRvtoolsPersistence } from "./useReportRvtoolsPersistence";
 import { useReportRvtoolsUploadJob } from "./useReportRvtoolsUploadJob";
 import { useReportRvtoolsVcenterFilter } from "./useReportRvtoolsVcenterFilter";
 import { useReportV2InventoryScope } from "./useReportV2InventoryScope";
-import {
-  countEmbeddedClustersAcrossSubsets,
-  useRvtoolsAllVcentersClusterCount,
-} from "./useRvtoolsAllVcentersClusterCount";
 
 // ---------------------------------------------------------------------------
 // Sizing → PDF page builder
@@ -248,7 +236,6 @@ export interface ReportPageViewModel {
 
   // Data (reactive from stores)
   assessment: AssessmentV2 | undefined;
-  source: SourceModel | undefined;
   isInitialLoading: boolean;
   /** True while scoped v2 inventory is loading after filter changes (not full-page). */
   isReportInventoryLoading: boolean;
@@ -275,9 +262,6 @@ export interface ReportPageViewModel {
   isVcenterSelectOpen: boolean;
   setVcenterSelectOpen: (open: boolean) => void;
 
-  inventoryScopeSummary?: string;
-  viewingScopeSummary?: string;
-
   /** @deprecated Use viewingGroupView or vcenterFilterView */
   groupView: GroupViewModel;
 
@@ -287,7 +271,8 @@ export interface ReportPageViewModel {
   clusters: { [key: string]: InventoryData } | undefined;
   dataCollectedText: string;
   importedToConsoleText: string;
-  clusterCount: number;
+  reportCounts: ReportScopeCounts;
+  filteredReportCounts: ReportScopeCounts;
   reportSummaryVms: VMs | undefined;
   vcenterId: string | undefined;
   vcenterVersion: string | undefined;
@@ -407,18 +392,9 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
   const jobsStore = useInjection<IJobsStore>(Symbols.JobsStore);
 
   // ---- Reactive store data -------------------------------------------------
-  const assessments = useSyncExternalStore(
-    assessmentsStore.subscribe.bind(assessmentsStore),
-    assessmentsStore.getSnapshot.bind(assessmentsStore),
-  );
   const assessmentDetails = useSyncExternalStore(
     assessmentsStore.subscribe.bind(assessmentsStore),
     assessmentsStore.getDetailsSnapshot.bind(assessmentsStore),
-  );
-
-  const sources = useSyncExternalStore(
-    sourcesStore.subscribe.bind(sourcesStore),
-    sourcesStore.getSnapshot.bind(sourcesStore),
   );
 
   const jobState = useSyncExternalStore(
@@ -428,20 +404,16 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
 
   const isPartner = useIsPartner();
 
-  // ---- Initial data fetch (GET detail plus list metadata) ------------------
+  // ---- Initial data fetch --------------------------------------------------
   const [fetchState, doFetchData] = useAsyncFn(async () => {
     const sourcesPromise = sourcesStore.list();
 
     if (id) {
-      await Promise.all([
-        assessmentsStore.get(id),
-        assessmentsStore.list(),
-        sourcesPromise,
-      ]);
+      await Promise.all([assessmentsStore.get(id), sourcesPromise]);
       return;
     }
 
-    await Promise.all([assessmentsStore.list(), sourcesPromise]);
+    await sourcesPromise;
   }, [assessmentsStore, sourcesStore, id]);
 
   useEffect(() => {
@@ -449,22 +421,9 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
   }, [doFetchData]);
 
   // ---- Assessment lookup ---------------------------------------------------
-  const assessmentSummary = useMemo(
-    () => assessments.find((entry) => entry.id === id),
-    [assessments, id],
-  );
   const assessment = useMemo(
     () => (id ? assessmentDetails.get(id) : undefined),
     [assessmentDetails, id],
-  );
-
-  // ---- Source lookup -------------------------------------------------------
-  const source = useMemo(
-    () =>
-      assessmentSummary?.sourceId
-        ? sources.find((entry) => entry.id === assessmentSummary.sourceId)
-        : undefined,
-    [assessmentSummary, sources],
   );
 
   // ---- Local UI state ------------------------------------------------------
@@ -622,47 +581,14 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
 
   const reportSummaryVms = assessment?.data?.data.vms;
 
-  const inventoryClusterCount = useMemo(() => {
-    const inventoryData = assessment?.data?.data;
-    if (!inventoryData || !("clusters" in inventoryData)) {
-      return 0;
-    }
-    const summaryClusters = inventoryData.clusters;
-    return summaryClusters && typeof summaryClusters === "object"
-      ? Object.keys(summaryClusters).length
-      : 0;
-  }, [assessment]);
-
-  const totalVcenterCount = useMemo(() => {
-    if (rvtoolsSubsetInventories.length > 0) {
-      return rvtoolsSubsetInventories.length;
-    }
-    return 1;
-  }, [rvtoolsSubsetInventories.length]);
+  const reportCounts = {
+    vmCount: reportSummaryVms?.total ?? 0,
+    vcenterCount: assessment?.vcenters?.length ?? 0,
+    clusterCount: assessment?.totalClusters ?? 0,
+  };
 
   const showVcenterFilter =
     useV2ReportInventory && rvtoolsSubsetInventories.length > 1;
-
-  const allVcentersClusterCount = useRvtoolsAllVcentersClusterCount({
-    enabled: showVcenterFilter,
-    assessmentId: id,
-    subsets: rvtoolsSubsetInventories,
-    assessmentsStore,
-  });
-
-  const reportSummaryClusterCount = useMemo(() => {
-    if (inventoryClusterCount > 0) {
-      return inventoryClusterCount;
-    }
-    if (allVcentersClusterCount != null && allVcentersClusterCount > 0) {
-      return allVcentersClusterCount;
-    }
-    return countEmbeddedClustersAcrossSubsets(rvtoolsSubsetInventories);
-  }, [
-    allVcentersClusterCount,
-    inventoryClusterCount,
-    rvtoolsSubsetInventories,
-  ]);
 
   const vcenterFilterView = useMemo(() => {
     if (!showVcenterFilter) {
@@ -738,14 +664,13 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
     rvtoolsEffectiveVcenterSubsetId,
   );
 
-  const inventoryScopeSummary = useMemo(() => {
-    const counts = buildInventoryScopeCounts({
-      vmTotal: reportSummaryVms?.total,
-      vcenterCount: totalVcenterCount,
-      clusterCount: reportSummaryClusterCount,
-    });
-    return counts ? formatReportScopeCounts(counts) : undefined;
-  }, [reportSummaryClusterCount, reportSummaryVms?.total, totalVcenterCount]);
+  const filteredReportCounts = {
+    vmCount: clusterView.viewVms?.total ?? 0,
+    vcenterCount: clusterSelectDisabled ? reportCounts.vcenterCount : 1,
+    clusterCount: clusterView.viewClusters
+      ? Object.keys(clusterView.viewClusters).length
+      : reportCounts.clusterCount,
+  };
 
   // ---- Scoped cluster view -------------------------------------------------
   const isClusterScopedData = useCallback(
@@ -757,37 +682,6 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
   const scopedClusterView = isClusterScopedData(clusterView)
     ? clusterView
     : undefined;
-
-  const viewingScopeSummary = useMemo(() => {
-    const vmTotal = scopedClusterView?.viewVms?.total ?? vms?.total ?? 0;
-    const counts = buildViewingScopeCounts({
-      vmTotal,
-      showVcenterFilter,
-      selectedVcenterScopeId: rvtoolsEffectiveVcenterSubsetId,
-      allVmsGroupId: ALL_VMS_GROUP_ID,
-      totalVcenterCount,
-      selectedClusterId,
-      allClustersId: ALL_CLUSTERS_ID,
-      clustersInScope: clusters,
-    });
-    const clusterCount =
-      showVcenterFilter &&
-      rvtoolsEffectiveVcenterSubsetId === ALL_VMS_GROUP_ID &&
-      counts.clusterCount === 0 &&
-      reportSummaryClusterCount > 0
-        ? reportSummaryClusterCount
-        : counts.clusterCount;
-    return formatReportScopeCounts({ ...counts, clusterCount });
-  }, [
-    clusters,
-    reportSummaryClusterCount,
-    rvtoolsEffectiveVcenterSubsetId,
-    scopedClusterView?.viewVms?.total,
-    selectedClusterId,
-    showVcenterFilter,
-    totalVcenterCount,
-    vms?.total,
-  ]);
 
   // ---- Resource checks -----------------------------------------------------
   const canShowClusterRecommendations = hasClusterResources(
@@ -832,12 +726,8 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
     if (!assessment) {
       return "-";
     }
-    if (!assessmentSummary) {
-      return "-";
-    }
-    const ms = getAssessmentImportedMs(assessmentSummary);
-    return ms !== undefined ? formatAssessmentDateTime(ms) : "-";
-  }, [assessment, assessmentSummary]);
+    return formatAssessmentDateTime(assessment.data.createdAt);
+  }, [assessment]);
 
   // ---- Missing metrics detection -------------------------------------------
   // Uses the scoped (cluster-level) data that the Dashboard actually renders,
@@ -918,7 +808,6 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
     assessmentId: id,
 
     assessment,
-    source,
     isInitialLoading: fetchState.loading && (!id || !assessment),
     isReportInventoryLoading: useV2ReportInventory && inventoryLoading,
 
@@ -941,9 +830,6 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
     isVcenterSelectOpen,
     setVcenterSelectOpen,
 
-    inventoryScopeSummary,
-    viewingScopeSummary,
-
     groupView: groupView.showGroupFilter ? groupView : vcenterFilterView,
 
     infra,
@@ -951,7 +837,8 @@ export const useReportPageViewModel = (): ReportPageViewModel => {
     clusters,
     dataCollectedText,
     importedToConsoleText,
-    clusterCount: reportSummaryClusterCount,
+    reportCounts,
+    filteredReportCounts,
     reportSummaryVms,
     vcenterId,
     vcenterVersion,

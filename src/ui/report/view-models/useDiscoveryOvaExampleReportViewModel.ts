@@ -6,6 +6,7 @@ import type {
 } from "@openshift-migration-advisor/planner-sdk";
 import React, { useMemo, useState } from "react";
 
+import type { ReportScopeCounts } from "../helpers/reportScopeSummary";
 import {
   ALL_CLUSTERS_ID,
   buildClusterViewModel,
@@ -19,7 +20,7 @@ export interface DiscoveryOvaExampleReportVM {
   infra: Infra | undefined;
   vms: VMs | undefined;
   clusters: { [key: string]: InventoryData } | undefined;
-  clusterCount: number;
+  reportCounts: ReportScopeCounts;
   clusterSelectDisabled: boolean;
   vcenterId: string | undefined;
   vcenterVersion: string | undefined;
@@ -69,6 +70,12 @@ export function useDiscoveryOvaExampleReportViewModel(): DiscoveryOvaExampleRepo
   const clusterCount = clusters ? Object.keys(clusters).length : 0;
   const clusterSelectDisabled = clusterCount <= 0;
 
+  const reportCounts = {
+    vmCount: vms?.total ?? 0,
+    vcenterCount: 1,
+    clusterCount,
+  };
+
   const filteredVMs = useMemo(() => {
     if (selectedClusterId === ALL_CLUSTERS_ID) return EXAMPLE_OVA_VMS;
     return EXAMPLE_OVA_VMS.filter((vm) => vm.cluster === selectedClusterId);
@@ -95,7 +102,7 @@ export function useDiscoveryOvaExampleReportViewModel(): DiscoveryOvaExampleRepo
     infra,
     vms,
     clusters,
-    clusterCount,
+    reportCounts,
     clusterSelectDisabled,
     selectedClusterId,
     clusterView,
